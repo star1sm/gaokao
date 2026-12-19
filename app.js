@@ -75,6 +75,27 @@
           { name: '初三一模', rank: '校排 41', scores: [103, 109, 113, 89, 88, 53, 54] }
         ]
       },
+      xiaoxue: {
+        titleDefault: '小学阶段复盘单',
+        targetSchool: '期末全优冲刺',
+        targetScore: 288,
+        subjects: ['语文', '数学', '英语'],
+        maxScores: [100, 100, 100],
+        totalMax: 300,
+        quickPlaceholder: '粘贴 3 科：单元测 94 98 95',
+        examPlaceholder: '期末考试',
+        advice: '字词默写和基础口算都比较稳，主要在数学应用题审题和语文阅读漏答上丢了几分，考前慢读题干两遍。',
+        todos: [
+          { done: false, text: '每天 10 分钟口算与竖式练习，争取计算零失误' },
+          { done: false, text: '数学应用题先圈出关键词和单位，再下笔列算式' },
+          { done: true,  text: '语文古诗与易错字词每晚听写 10 个' }
+        ],
+        demoExams: [
+          { name: '一单元测', rank: '', scores: [88, 91, 90] },
+          { name: '期中考试', rank: '', scores: [92, 95, 93] },
+          { name: '期末模考', rank: '', scores: [95, 98, 96] }
+        ]
+      },
       kaoyan: {
         titleDefault: '考研模考复盘单',
         targetSchool: '985工学硕士',
@@ -248,6 +269,9 @@
       let y = now.getFullYear();
       if (mode === 'gaoyi') {
         return { text: `高一全科 · 满分 1050` };
+      }
+      if (mode === 'xiaoxue') {
+        return { text: `小学三科 · 满分 300` };
       }
       if (mode === 'zhongkao') {
         let target = new Date(y, 5, 20);
@@ -897,7 +921,7 @@
 
         const values = st.trendIdx === -1 ? totals : st.exams.map(e => e.scores[st.trendIdx]);
         const lo = Math.min(...values), hi = Math.max(...values);
-        const range = Math.max(hi-lo, st.trendIdx === -1 ? 40 : 12);
+        const range = Math.max(hi-lo, st.trendIdx === -1 ? Math.max(15, Math.round(getTotalMax(st) * 0.055)) : 12);
         const points = values.map((v,i) => ({
           x: cx + (values.length === 1 ? 0 : i/(values.length-1)-.5)*w*.54,
           y: yAt(.63) - (v-(lo+hi)/2)*h*.104/range
@@ -1544,8 +1568,10 @@
 
       const padL = 40, padR = 20, padT = 24, padB = 32;
       const pw = w - padL - padR, ph = h - padT - padB;
-      const yMin = Math.max(0, Math.floor((Math.min(...values, targetVal) - (trendIdx === -1 ? 35 : 10)) / 10) * 10);
-      const yMax = Math.min(maxFull, Math.ceil((Math.max(...values, targetVal) + (trendIdx === -1 ? 25 : 8)) / 10) * 10);
+      const yPadLow = trendIdx === -1 ? Math.max(12, Math.round(totalMax * 0.045)) : 10;
+      const yPadHigh = trendIdx === -1 ? Math.max(8, Math.round(totalMax * 0.03)) : 8;
+      const yMin = Math.max(0, Math.floor((Math.min(...values, targetVal) - yPadLow) / 10) * 10);
+      const yMax = Math.min(maxFull, Math.ceil((Math.max(...values, targetVal) + yPadHigh) / 10) * 10);
       const span = Math.max(yMax - yMin, 20);
 
       const pts = values.map((v, i) => ({
