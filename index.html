@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>模考复盘单 · 免费体验</title>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src data: blob: 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <style>
+    :root {
+      --ui-bg: #F3F3F1;
+      --panel-bg: #FFFFFF;
+      --ink: #18181B;
+      --ink-2: #52525B;
+      --muted: #8E8E93;
+      --line: #E6E6E3;
+      --line-soft: #F1F1EE;
+      --red: #C2412D;
+      --green: #3D7A5E;
+      --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: var(--sans);
+      background: var(--ui-bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= FULL-VIEWPORT STUDIO SHELL ================= */
+    .studio {
+      display: grid;
+      grid-template-columns: 404px 1fr;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ================= LEFT MINIMAL INSPECTOR ================= */
+    .sidebar {
+      background: var(--panel-bg);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .side-header {
+      padding: 16px 20px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .profile-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-select {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      background: #F7F7F5;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 5px 8px;
+      outline: none;
+      max-width: 175px;
+      cursor: pointer;
+    }
+
+    .profile-select:focus { border-color: var(--ink); }
+
+    .icon-btn {
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--ink-2);
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 5px 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+
+    .link-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 0;
+      white-space: nowrap;
+      transition: color 0.15s;
+    }
+
+    .link-btn:hover { color: var(--ink); }
+    .link-btn.danger:hover { color: var(--red); }
+
+    /* Minimal underline tabs */
+    .side-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--line);
+      padding: 0 12px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 11px 4px;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.15s;
+    }
+
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active { color: var(--ink); font-weight: 650; }
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: -1px;
+      height: 2px;
+      background: var(--ink);
+    }
+
+    .side-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px 32px;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .section {
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 11px;
+    }
+
+    .sec-label {
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--ink-2);
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 11px;
+    }
+
+    .field:last-child { margin-bottom: 0; }
+
+    .field label {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field input, .field select, .field textarea {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      background: #FAFAFA;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--ink);
+      background: #FFFFFF;
+    }
+
+    .field input:disabled {
+      background: #F4F4F2;
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 82px;
+      line-height: 1.65;
+    }
+
+    .paste-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .paste-row input {
+      flex: 1;
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #FAFAFA;
+      outline: none;
+    }
+    .paste-row input:focus { border-color: var(--ink); background: #FFF; }
+
+    .btn-dark {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--ink);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+    .btn-dark:hover { opacity: 0.86; }
+
+    .btn-outline {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn-outline:hover { border-color: var(--ink); background: #FAFAFA; }
+
+    .manual-grid {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 12px 0 4px;
+    }
+    .manual-grid.open { display: grid; }
+    .manual-grid .span-2 { grid-column: span 2; }
+    .manual-grid .span-3 { grid-column: span 3; }
+
+    /* Exam list */
+    .exam-list { display: flex; flex-direction: column; }
+    .exam-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 13px;
+      border-radius: 6px;
+      transition: background 0.12s;
+    }
+    .exam-item:hover { background: #F9F9F7; }
+    .exam-item.editing { background: #F4F4F0; }
+    .exam-item:last-child { border-bottom: none; }
+
+    .exam-meta { display: flex; flex-direction: column; gap: 2px; cursor: pointer; flex: 1; min-width: 0; }
+    .exam-name { font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .exam-rank-tag { font-size: 11px; font-weight: 500; color: var(--muted); }
+    .exam-sub { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .exam-right { display: flex; align-items: center; gap: 10px; margin-left: 8px; }
+    .exam-total { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* Boost sliders */
+    .sim-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 10px 12px;
+      background: #F7F7F5;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+    }
+    .sim-bar strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+
+    .slider-row { padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
+    .slider-row:last-child { border-bottom: none; }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .slider-top span:first-child { font-weight: 600; }
+    .slider-top .gain { color: var(--red); font-weight: 650; margin-left: 6px; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      background: #E2E2DE;
+      border-radius: 99px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--ink);
+      cursor: pointer;
+    }
+
+    /* Checklist items */
+    .todo-item { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .todo-item input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--ink); cursor: pointer; flex-shrink: 0; }
+    .todo-item input[type="text"] {
+      flex: 1;
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #FAFAFA;
+      color: var(--ink);
+      outline: none;
+    }
+    .todo-item input[type="text"]:focus { border-color: var(--ink); background: #FFFFFF; }
+
+    /* Chips */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .chip:hover { border-color: #A1A1AA; }
+    .chip.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    /* Style presets grid */
+    .style-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .style-option {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px;
+      cursor: pointer;
+      background: #FFFFFF;
+      text-align: left;
+      font-family: inherit;
+      transition: border-color 0.15s;
+      position: relative;
+    }
+    .style-option:hover { border-color: #A1A1AA; }
+    .style-option.active { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+
+    .style-swatch {
+      height: 46px;
+      border-radius: 6px;
+      margin-bottom: 7px;
+      background-size: cover;
+      background-position: center;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+    .style-swatch-inner {
+      position: absolute;
+      inset: 8px 13px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.94);
+    }
+    .style-name-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .style-name { font-size: 12.5px; font-weight: 650; color: var(--ink); }
+    .style-desc { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+    /* ================= RIGHT LIVE PREVIEW STAGE ================= */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      background: #ECECE8;
+      position: relative;
+    }
+
+    .stage-bar {
+      height: 56px;
+      padding: 0 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      background: rgba(243, 243, 241, 0.78);
+      backdrop-filter: blur(12px);
+      flex-shrink: 0;
+    }
+
+    .stage-info { font-size: 12px; color: var(--ink-2); display: flex; align-items: center; gap: 12px; }
+    .stage-actions { display: flex; align-items: center; gap: 8px; }
+
+    .stage-canvas-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 28px;
+      overflow: auto;
+    }
+
+    #previewCanvas {
+      height: min(calc(100vh - 104px), 850px);
+      width: auto;
+      max-width: 100%;
+      aspect-ratio: 3 / 4;
+      display: block;
+      border-radius: 6px;
+      box-shadow: 0 28px 70px -20px rgba(0, 0, 0, 0.22), 0 4px 16px rgba(0, 0, 0, 0.08);
+      background: #FFFFFF;
+    }
+
+    .access-hint {font-size:12px;line-height:1.7;color:var(--ink-2)}
+    #historyHint {margin-bottom:8px}
+    .side-header strong {font-size:15px;font-weight:650}
+    #basicNote {font-size:12px;color:var(--ink-2)}
+    .stage-info {flex-wrap:wrap;gap:6px 12px}
+    .stage-actions {flex:none}
+    .stage-bar {height:auto;min-height:56px;padding:10px 18px;flex-wrap:wrap}
+    @media(max-width:660px){.stage-canvas-wrap{padding:16px}.stage-actions{width:100%}.stage-actions button{flex:1}.side-header{gap:8px}}
+
+    .review-switch { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+    #showReview {
+      appearance: none; width: 32px; height: 18px; margin-left: auto;
+      background: #ccc; border-radius: 10px; padding: 3px; cursor: pointer;
+    }
+    #showReview:checked { background: var(--ink); }
+    #showReview::before {
+      content: ""; display: block; width: 12px; height: 12px;
+      background: white; border-radius: 50%;
+    }
+    #showReview:checked::before { transform: translateX(14px); }
+    @media (max-width: 650px) {
+      .stage-bar { height: auto; flex-wrap: wrap; padding: 12px 16px; }
+      .stage-actions { flex-wrap: wrap; }
+      .stage-info { flex-wrap: wrap; gap: 6px; }
+      .stage-actions button { white-space: nowrap; }
+    }
+
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 600;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 960px) {
+      .studio { grid-template-columns: 1fr; height: auto; overflow: visible; }
+      .stage { order: -1; height: auto; }
+      #previewCanvas { height: auto; width: 100%; max-width: 440px; }
+      .sidebar { height: auto; overflow: visible; border-right: none; border-top: 1px solid var(--line); }
+      .side-body { overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio">
+    <!-- Left Minimal Editor -->
+    <aside class="sidebar">
+      <div class="side-header">
+        <strong>模考复盘单</strong>
+        <span class="access-hint">免费体验 · 数据仅保存在本机</span>
+      </div>
+
+      <nav class="side-tabs" id="sideTabs">
+        <button class="tab-btn active" data-tab="scores">成绩</button>
+        <button class="tab-btn" data-tab="boost">提分</button>
+        <button class="tab-btn" data-tab="review">复盘</button>
+        <button class="tab-btn" data-tab="style">外观</button>
+      </nav>
+
+      <div class="side-body">
+        <!-- TAB 1: SCORES -->
+        <div class="tab-pane active" id="pane-scores">
+          <div class="section">
+            <div class="sec-head">
+              <span class="sec-label">档案与目标</span>
+              <button class="link-btn" id="btnDemo">重置示例</button>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label>复盘单标题 </label>
+                <input id="studentName" type="text" placeholder="高三模考复盘单" />
+              </div>
+              <div class="field">
+                <label>选科组合</label>
+                <select id="comboSelect">
+                  <option value="物,化,生">物化生</option>
+                  <option value="物,化,政">物化政</option>
+                  <option value="物,化,地">物化地</option>
+                  <option value="物,生,地">物生地</option>
+                  <option value="史,政,地">史政地</option>
+                  <option value="史,政,生">史政生</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label>目标院校 / 方向</label>
+                <input id="targetSchool" type="text" placeholder="985工科" />
+              </div>
+              <div class="field">
+                <label>目标总分</label>
+                <input id="targetScore" type="number" min="300" max="750" step="0.5" />
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="sec-head">
+              <span class="sec-label" id="formModeTitle">添加模考</span>
+              <button class="link-btn" id="btnToggleManual">逐科填写</button>
+            </div>
+            <div class="paste-row">
+              <input id="quickInput" type="text" placeholder="粘贴如：二模 112 125 130 84 85 87" />
+              <button class="btn-dark" id="btnQuickAdd">添加</button>
+            </div>
+
+            <div class="manual-grid" id="manualGrid">
+              <div class="field span-2"><label>考试名称</label><input id="inName" type="text" placeholder="高三二模" /></div>
+              <div class="field"><label>排名（选填）</label><input id="inRank" type="text" placeholder="如 校排42" /></div>
+              <div class="field"><label id="lbl0">语文</label><input id="in0" type="number" step="0.5" min="0" max="150" /></div>
+              <div class="field"><label id="lbl1">数学</label><input id="in1" type="number" step="0.5" min="0" max="150" /></div>
+              <div class="field"><label id="lbl2">英语</label><input id="in2" type="number" step="0.5" min="0" max="150" /></div>
+              <div class="field"><label id="lbl3">物理</label><input id="in3" type="number" step="0.5" min="0" max="100" /></div>
+              <div class="field"><label id="lbl4">化学</label><input id="in4" type="number" step="0.5" min="0" max="100" /></div>
+              <div class="field"><label id="lbl5">生物</label><input id="in5" type="number" step="0.5" min="0" max="100" /></div>
+              <div class="span-3" style="display:flex;gap:8px;margin-top:4px;">
+                <button class="btn-dark" id="btnManualAdd" style="flex:1;">确认添加</button>
+                <button class="btn-outline" id="btnCancelEdit" style="display:none;">取消编辑</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="sec-head">
+              <span class="sec-label">历次记录（点击条目可修改）</span>
+              <button class="link-btn danger" id="btnClear">清空</button>
+            </div>
+            <p id="historyHint" class="access-hint" hidden></p>
+            <div class="exam-list" id="examList"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: BOOST SIMULATOR -->
+        <div class="tab-pane" id="pane-boost">
+          <div class="section">
+            <div class="sec-head">
+              <span class="sec-label">各科提分测算</span>
+              <div style="display:flex;gap:8px;">
+                <button class="btn-outline" id="btnResetSim">清零</button>
+                <button class="btn-dark" id="btnSmartSim">自动补齐缺口</button>
+              </div>
+            </div>
+            <div class="sim-bar">
+              <span id="simBarDesc">当前 602 分</span>
+              <strong id="simBarTotal">602</strong>
+            </div>
+            <div id="slidersList"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: REVIEW & ACTION CHECKLIST -->
+        <div class="tab-pane" id="pane-review">
+          <div class="section">
+            <label class="review-switch sec-label">
+              在卡片上展示复盘清单与评语
+              <input id="showReview" type="checkbox" role="switch" checked />
+            </label>
+          </div>
+          <div class="section">
+            <div class="sec-head">
+              <span class="sec-label">下阶段调整清单</span>
+              <button class="link-btn" id="btnAddTodo">+ 加一条</button>
+            </div>
+            <div id="todoList"></div>
+          </div>
+
+          <div class="section">
+            <div class="sec-head">
+              <span class="sec-label">简短复盘</span>
+              <button class="link-btn" id="btnAutoAdvice">按分数生成</button>
+            </div>
+            <div class="field">
+              <textarea id="adviceText" placeholder="写一句这次考试最核心的失分原因或提醒..."></textarea>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="field">
+              <label>
+                <span>底部署名</span>
+              </label>
+              <input id="watermark" type="text" readonly value="小红书@Star1sm" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: APPEARANCE / STYLE -->
+        <div class="tab-pane" id="pane-style">
+          <div class="section">
+            <div class="sec-head">
+              <span class="sec-label">版面</span>
+            </div>
+            <div class="chip-row" id="layoutChips" role="group" aria-label="版面">
+              <button class="chip active" data-layout="full" aria-pressed="true">完整复盘单</button>
+              <button class="chip" data-layout="cover" aria-pressed="false">极简封面卡</button>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="sec-head"><span class="sec-label">卡片版式（均支持实时预览）</span></div>
+            <div class="style-grid" id="styleGrid">
+              <button class="style-option active" data-style="swiss-paper">
+                <div class="style-swatch" style="background:#F8F7F4;"><div class="style-swatch-inner" style="background:#FFFFFF;border:1px solid #E2E0DA;"></div></div>
+                <div class="style-name-row"><span class="style-name">极简白纸</span></div>
+                <div class="style-desc">纯白排印 · 朱砂点缀</div>
+              </button>
+              <button class="style-option" data-style="book-paper">
+                <div class="style-swatch" style="background:#F3EDE2;"><div class="style-swatch-inner" style="background:#F9F5EC;border:1px solid #E3DACB;"></div></div>
+                <div class="style-name-row"><span class="style-name">书页米白</span></div>
+                <div class="style-desc">温润纸张 · 焦糖排印</div>
+              </button>
+              <button class="style-option" data-style="cream-frame">
+                <div class="style-swatch" id="swatchCream"><div class="style-swatch-inner"></div></div>
+                <div class="style-name-row"><span class="style-name">奶油光影相纸</span></div>
+                <div class="style-desc">晨光纱帘实拍画框</div>
+              </button>
+              <button class="style-option" data-style="sky-frame">
+                <div class="style-swatch" id="swatchSky"><div class="style-swatch-inner"></div></div>
+                <div class="style-name-row"><span class="style-name">日系晴空相纸</span></div>
+                <div class="style-desc">35mm 胶片云朵画框</div>
+              </button>
+              <button class="style-option" data-style="obsidian">
+                <div class="style-swatch" id="swatchDark"><div class="style-swatch-inner" style="background:#14161B;border:1px solid #2A2D36;"></div></div>
+                <div class="style-name-row"><span class="style-name">石墨暗黑</span></div>
+                <div class="style-desc">低对比克制暗调</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="sec-head"><span class="sec-label">走势图展示科目</span></div>
+            <div class="chip-row" id="trendSubjectChips"></div>
+          </div>
+
+          <div class="section">
+            <div class="sec-head"><span class="sec-label">画框边距</span></div>
+            <div class="chip-row" id="frameSizeChips">
+              <button class="chip active" data-frame="0">无画框</button>
+              <button class="chip" data-frame="52">标准相纸</button>
+              <button class="chip" data-frame="80">宽画框</button>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="sec-head">
+              <span class="sec-label">自定义相纸背景图</span>
+            </div>
+            <input type="file" id="bgFileInput" accept="image/*" style="display:none;" />
+            <div style="display:flex;gap:8px;">
+              <button class="btn-outline" id="btnUploadBg" style="flex:1;">选择本地照片</button>
+              <button class="btn-outline" id="btnClearBg">恢复默认</button>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="sec-head"><span class="sec-label">数据备份</span></div>
+            <input type="file" id="jsonFileInput" accept=".json" style="display:none;" />
+            <div style="display:flex;gap:8px;">
+              <button class="btn-outline" id="btnExportJson" style="flex:1;">导出全部档案</button>
+              <button class="btn-outline" id="btnImportJson" style="flex:1;">导入备份</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Live 3:4 Editorial Card Stage -->
+    <main class="stage">
+      <div class="stage-bar">
+        <div class="stage-info">
+          <span>3:4 竖版 · 1080 × 1440</span>
+          <span id="stageExamSummary" style="color:var(--muted);"></span>
+          <span id="basicNote" hidden>当前效果仅供预览，导出为白纸总分成绩单</span>
+        </div>
+        <div class="stage-actions">
+          <button class="btn-outline" id="btnCopyImg">复制图片</button>
+          <button class="btn-dark" id="btnExport">导出 PNG</button>
+        </div>
+      </div>
+
+      <div class="stage-canvas-wrap">
+        <canvas id="previewCanvas" width="1080" height="1440"></canvas>
+      </div>
+    </main>
+  </div>
+
+
+  <div class="toast" id="toast" role="status">已保存</div>
+
+  <script src="./backgrounds.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
