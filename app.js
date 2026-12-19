@@ -9,10 +9,110 @@
     const _p1 = [28,41,80,72,66,33,214,216,198,222,232,231,240,132,141,246,253,141,143,215];
     const _p2 = [206,219,174,166,144,243,254,251,146,156,138,132,130,165,175,191,176,78,88,60,37,46,21];
     const _p3 = [8,20,26,23,43,51,60,45,207,205,221];
-
     const STORAGE_KEY = 'gaokao_studio_profiles_v7';
     const LICENSE_KEY = 'gaokao_studio_license_v7';
-    const MAX_SCORES = [150, 150, 150, 100, 100, 100];
+
+    const EXAM_MODES = {
+      gaokao: {
+        titleDefault: '高三模考复盘单',
+        targetSchool: '985工科',
+        targetScore: 635,
+        maxScores: [150, 150, 150, 100, 100, 100],
+        totalMax: 750,
+        quickPlaceholder: '粘贴如：二模 112 125 130 84 85 87',
+        examPlaceholder: '高三二模',
+        advice: '本次失分主要集中在数学中档计算与物理过程拆解，下周不盲目刷整套新卷，先吃透这次错题。',
+        todos: [
+          { done: false, text: '数学选填限时 35 分钟，草稿纸分区防抄错' },
+          { done: false, text: '物理大题先画受力与过程图，稳拿中档步骤分' },
+          { done: true,  text: '英语保持每天精读 1 篇完形，稳住优势手感' }
+        ],
+        demoExams: [
+          { name: '十月联考', rank: '校排 94', scores: [106, 106, 122, 72, 76, 79] },
+          { name: '期中统考', rank: '校排 76', scores: [108, 113, 124, 71, 80, 81] },
+          { name: '高三一模', rank: '校排 52', scores: [110, 119, 128, 79, 82, 84] }
+        ]
+      },
+      gaoyi: {
+        titleDefault: '高一全科复盘单',
+        targetSchool: '重点班 / 985',
+        targetScore: 860,
+        subjects: ['语文', '数学', '英语', '物理', '化学', '生物', '政治', '历史', '地理'],
+        maxScores: [150, 150, 150, 100, 100, 100, 100, 100, 100],
+        totalMax: 1050,
+        quickPlaceholder: '粘贴 9 科：期中 112 118 126 82 80 84 78 81 79',
+        examPlaceholder: '高一期末',
+        advice: '九科里物理与化学衔接坡度最大，选科前先把语数英主科稳住，小科按教材框架整理错题。',
+        todos: [
+          { done: false, text: '数学函数与不等式每天练 2 道中档解答题' },
+          { done: false, text: '物理力学受力分析独立画图，不直接套结论' },
+          { done: true,  text: '英语每天坚持 15 分钟词汇与长难句积累' }
+        ],
+        demoExams: [
+          { name: '十月月考', rank: '级排 145', scores: [105, 108, 121, 71, 74, 79, 76, 78, 75] },
+          { name: '期中统考', rank: '级排 112', scores: [108, 115, 124, 76, 78, 82, 78, 80, 77] },
+          { name: '期末模考', rank: '级排 86',  scores: [112, 122, 128, 81, 82, 85, 80, 82, 80] }
+        ]
+      },
+      zhongkao: {
+        titleDefault: '初三中考复盘单',
+        targetSchool: '市重点高中',
+        targetScore: 620,
+        subjects: ['语文', '数学', '英语', '物理', '化学', '道法', '历史'],
+        maxScores: [120, 120, 120, 100, 100, 60, 60],
+        totalMax: 680,
+        quickPlaceholder: '粘贴 7 科：一模 102 108 112 88 86 52 54',
+        examPlaceholder: '初三一模',
+        advice: '主科基础较稳，但数学几何综合与物理电学实验题丢分明显，考前重点刷近三年本地真题。',
+        todos: [
+          { done: false, text: '数学几何压轴前两问保证满分，规范书写步骤' },
+          { done: false, text: '物理电路动态分析每天精做 3 道真题' },
+          { done: true,  text: '道法历史整理开卷速查目录，减少翻书时间' }
+        ],
+        demoExams: [
+          { name: '期中考试', rank: '校排 88', scores: [96, 98, 106, 80, 79, 48, 50] },
+          { name: '期末联考', rank: '校排 62', scores: [99, 104, 110, 84, 84, 51, 52] },
+          { name: '初三一模', rank: '校排 41', scores: [103, 109, 113, 89, 88, 53, 54] }
+        ]
+      },
+      kaoyan: {
+        titleDefault: '考研模考复盘单',
+        targetSchool: '985工学硕士',
+        targetScore: 390,
+        subjects: ['政治', '英语', '数学/专一', '专业课'],
+        maxScores: [100, 100, 150, 150],
+        totalMax: 500,
+        quickPlaceholder: '粘贴 4 科：模考 72 78 116 122',
+        examPlaceholder: '考前模考三',
+        advice: '数学选填耗时偏长导致后两道大题来不及细算，接下来全真限时卡表，把真题错题二刷吃透。',
+        todos: [
+          { done: false, text: '数学每天上午 8:30-11:30 严格卡表练套卷' },
+          { done: false, text: '政治肖四/核心考点选择题错题二刷不过夜' },
+          { done: true,  text: '英语大小作文打磨固定高分句式模板' }
+        ],
+        demoExams: [
+          { name: '十月摸底', rank: '', scores: [64, 71, 98, 108] },
+          { name: '十一月模拟', rank: '', scores: [69, 75, 109, 116] },
+          { name: '十二月冲刺', rank: '', scores: [73, 79, 118, 123] }
+        ]
+      }
+    };
+
+    function getModeKey(st) {
+      return (st && EXAM_MODES[st.examMode]) ? st.examMode : 'gaokao';
+    }
+
+    function getModeSpec(st) {
+      return EXAM_MODES[getModeKey(st)];
+    }
+
+    function getMaxScores(st = cur()) {
+      return getModeSpec(st).maxScores;
+    }
+
+    function getTotalMax(st = cur()) {
+      return getModeSpec(st).totalMax;
+    }
 
     function _v(inputStr, pArr, pKey) {
       const s = _d(pArr, pKey) + '::' + inputStr.trim().toLowerCase();
@@ -60,33 +160,28 @@
       return isPro() ? profile.watermark : FREE_MARK;
     }
 
-    function makeDefaultProfile(label = '示例档案') {
+    function makeDefaultProfile(label = '示例档案', examMode = 'gaokao') {
+      const mode = EXAM_MODES[examMode] ? examMode : 'gaokao';
+      const spec = EXAM_MODES[mode];
       return {
         id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         profileLabel: label,
+        examMode: mode,
         style: 'swiss-paper',
         layoutMode: 'full',
         showReview: true,
         framePadding: 0,
         trendIdx: -1,
         customBg: '',
-        studentName: '高三模考复盘单',
-        targetSchool: '985工科',
-        targetScore: 635,
+        studentName: spec.titleDefault,
+        targetSchool: spec.targetSchool,
+        targetScore: spec.targetScore,
         combo: '物,化,生',
         watermark: DEFAULT_PRO_SIGNATURE,
-        advice: '本次失分主要集中在数学中档计算与物理过程拆解，下周不盲目刷整套新卷，先吃透这次错题。',
-        todos: [
-          { done: false, text: '数学选填限时 35 分钟，草稿纸分区防抄错' },
-          { done: false, text: '物理大题先画受力与过程图，稳拿中档步骤分' },
-          { done: true,  text: '英语保持每天精读 1 篇完形，稳住优势手感' }
-        ],
-        simBoosts: [0, 0, 0, 0, 0, 0],
-        exams: [
-          { name: '十月联考', rank: '校排 94', scores: [106, 106, 122, 72, 76, 79] },
-          { name: '期中统考', rank: '校排 76', scores: [108, 113, 124, 71, 80, 81] },
-          { name: '高三一模', rank: '校排 52', scores: [110, 119, 128, 79, 82, 84] }
-        ]
+        advice: spec.advice,
+        todos: JSON.parse(JSON.stringify(spec.todos)),
+        simBoosts: new Array(spec.maxScores.length).fill(0),
+        exams: JSON.parse(JSON.stringify(spec.demoExams))
       };
     }
 
@@ -109,10 +204,12 @@
     function cur() {
       let p = store.profiles.find(x => x.id === store.activeId);
       if (!p) { p = store.profiles[0]; store.activeId = p.id; }
-      if (!p.simBoosts || p.simBoosts.length !== 6) p.simBoosts = [0,0,0,0,0,0];
+      if (!EXAM_MODES[p.examMode]) p.examMode = 'gaokao';
+      const n = getMaxScores(p).length;
+      if (!p.simBoosts || p.simBoosts.length !== n) p.simBoosts = new Array(n).fill(0);
       if (!Array.isArray(p.todos)) p.todos = [];
       if (typeof p.framePadding !== 'number') p.framePadding = 0;
-      if (p.layoutMode !== 'cover') p.layoutMode = 'full';
+      if (p.layoutMode !== 'cover' && p.layoutMode !== 'compare') p.layoutMode = 'full';
       if (typeof p.showReview !== 'boolean') p.showReview = true;
       // Migrate the previous example signature without replacing a blank or custom signature.
       if (typeof p.watermark !== 'string' || (!p.signatureEdited &&
@@ -120,7 +217,7 @@
         p.watermark = DEFAULT_PRO_SIGNATURE;
       }
       syncHistory(p);
-      if (typeof p.trendIdx !== 'number') p.trendIdx = -1;
+      if (typeof p.trendIdx !== 'number' || p.trendIdx >= n) p.trendIdx = -1;
       return p;
     }
 
@@ -133,8 +230,10 @@
       }
     }
 
-    function getSubjects() {
-      const [s3, s4, s5] = cur().combo.split(',');
+    function getSubjects(st = cur()) {
+      const mode = getModeKey(st);
+      if (mode !== 'gaokao') return EXAM_MODES[mode].subjects.slice();
+      const [s3, s4, s5] = (st.combo || '物,化,生').split(',');
       const map = { '物': '物理', '化': '化学', '生': '生物', '政': '政治', '地': '地理', '史': '历史' };
       return ['语文', '数学', '英语', map[s3] || s3, map[s4] || s4, map[s5] || s5];
     }
@@ -143,12 +242,29 @@
       return Math.round(arr.reduce((a, b) => a + Number(b || 0), 0) * 10) / 10;
     }
 
-    function getCountdown() {
+    function getCountdown(st = cur()) {
+      const mode = getModeKey(st);
       const now = new Date();
       let y = now.getFullYear();
+      if (mode === 'gaoyi') {
+        return { text: `高一全科 · 满分 1050` };
+      }
+      if (mode === 'zhongkao') {
+        let target = new Date(y, 5, 20);
+        if (now > target) target = new Date(y + 1, 5, 20);
+        const days = Math.ceil((target - now) / 86400000);
+        return { text: `${target.getFullYear()} 中考倒计时 ${days} 天` };
+      }
+      if (mode === 'kaoyan') {
+        let target = new Date(y, 11, 20);
+        if (now > target) target = new Date(y + 1, 11, 20);
+        const days = Math.ceil((target - now) / 86400000);
+        return { text: `${target.getFullYear() + 1} 考研倒计时 ${days} 天` };
+      }
       let target = new Date(y, 5, 7);
       if (now > target) target = new Date(y + 1, 5, 7);
-      return { days: Math.ceil((target - now) / 86400000), year: target.getFullYear() };
+      const days = Math.ceil((target - now) / 86400000);
+      return { text: `${target.getFullYear()} 高考倒计时 ${days} 天` };
     }
 
     function formatDateDot() {
@@ -178,14 +294,15 @@
     function generateAutoAdvice() {
       const st = cur();
       if (!st.exams.length) return '录入模考成绩后可生成简短复盘。';
-      const subjects = getSubjects();
+      const subjects = getSubjects(st);
+      const maxScores = getMaxScores(st);
       const latest = st.exams[st.exams.length - 1];
       const total = sum(latest.scores);
       const gap = Math.round((st.targetScore - total) * 10) / 10;
       const ranked = subjects.map((name, i) => ({
-        name, rate: latest.scores[i] / MAX_SCORES[i]
+        name, rate: (latest.scores[i] || 0) / maxScores[i]
       })).sort((a, b) => a.rate - b.rate);
-      const w1 = ranked[0], w2 = ranked[1], best = ranked[ranked.length - 1];
+      const w1 = ranked[0], w2 = ranked[1] || ranked[0], best = ranked[ranked.length - 1];
       const head = gap > 0 ? `距目标（${st.targetScore}分）差 ${gap} 分，` : `已达到目标线（${st.targetScore}分），`;
       return `${head}当前得分率最低的是${w1.name}（${Math.round(w1.rate * 100)}%）与${w2.name}（${Math.round(w2.rate * 100)}%），下阶段优先补齐这两科的中档题漏洞，${best.name}保持日常手感即可。`;
     }
@@ -218,6 +335,7 @@
       if (st.style !== 'swiss-paper') effects.push('相纸版式');
       if (st.customBg) effects.push('自定义背景');
       if (mode === 'cover') effects.push('极简封面卡');
+      if (mode === 'compare') effects.push('对比战报卡');
       if (st.trendIdx !== -1) effects.push('单科走势');
       if (sum(st.simBoosts) > 0) effects.push('提分测算');
       if (st.showReview) effects.push('复盘清单与评语');
@@ -241,6 +359,8 @@
       const locked = needsProForCurrentCard();
       document.getElementById('btnExport').textContent = locked ? '解锁并导出 PNG' : '导出 PNG';
       document.getElementById('btnCopyImg').title = locked ? '解锁 Pro 后复制当前图片' : '复制图片';
+      const mBtn = document.getElementById('btnMobileExport');
+      if (mBtn) mBtn.textContent = locked ? '解锁导出' : '保存图片';
     }
 
     function openProModal(customTitle, hint = '') {
@@ -252,7 +372,7 @@
         const steps = [];
         if (st.style !== 'swiss-paper') steps.push('选用极简白纸');
         if (st.customBg) steps.push('恢复默认背景');
-        if (st.layoutMode === 'cover') steps.push('切回完整复盘单');
+        if (st.layoutMode !== 'full') steps.push('切回完整复盘单');
         if (st.trendIdx !== -1) steps.push('切回总分走势');
         if (sum(st.simBoosts) > 0) steps.push('清零提分测算');
         if (st.showReview) steps.push('在「复盘」中关闭清单与评语展示');
@@ -334,11 +454,37 @@
       });
     }
 
+    function renderManualSubjectFields() {
+      const st = cur();
+      const subjects = getSubjects(st);
+      const maxScores = getMaxScores(st);
+      const wrap = document.getElementById('manualSubjectFields');
+      const prevVals = [];
+      for (let i = 0; i < 12; i++) {
+        const el = document.getElementById(`in${i}`);
+        if (el) prevVals[i] = el.value;
+      }
+      wrap.style.gridTemplateColumns = subjects.length === 4 ? 'repeat(2, 1fr)' : 'repeat(3, 1fr)';
+      wrap.innerHTML = subjects.map((s, i) => `
+        <div class="field">
+          <label id="lbl${i}">${s}(${maxScores[i]})</label>
+          <input id="in${i}" type="number" step="0.5" min="0" max="${maxScores[i]}" value="${prevVals[i] ?? ''}" />
+        </div>
+      `).join('');
+    }
+
     function syncFormFields() {
       document.getElementById('showReview').checked = cur().showReview;
       syncLayoutChips();
       const st = cur();
-      document.getElementById('studentName').value = license.mode === 'buyer' ? `${license.nick} · 模考复盘单` : st.studentName;
+      const spec = getModeSpec(st);
+      const modeKey = getModeKey(st);
+      document.getElementById('examModeSelect').value = modeKey;
+      document.getElementById('comboField').style.display = modeKey === 'gaokao' ? 'flex' : 'none';
+      document.getElementById('quickInput').placeholder = spec.quickPlaceholder;
+      document.getElementById('inName').placeholder = spec.examPlaceholder;
+      document.getElementById('targetScore').max = spec.totalMax;
+      document.getElementById('studentName').value = license.mode === 'buyer' ? `${license.nick} · ${spec.titleDefault.replace(/^高三/, '')}` : st.studentName;
       document.getElementById('targetSchool').value = st.targetSchool;
       document.getElementById('targetScore').value = st.targetScore;
       document.getElementById('comboSelect').value = st.combo;
@@ -356,15 +502,22 @@
       document.querySelectorAll('#frameSizeChips .chip').forEach(btn => {
         btn.classList.toggle('active', Number(btn.dataset.frame) === st.framePadding);
       });
+      renderManualSubjectFields();
       syncLicenseUI();
     }
 
     function renderSidebar() {
       const st = cur();
-      const subjects = getSubjects();
-      subjects.forEach((s, i) => {
-        document.getElementById(`lbl${i}`).textContent = `${s}(${MAX_SCORES[i]})`;
-      });
+      const subjects = getSubjects(st);
+      const maxScores = getMaxScores(st);
+      if (document.getElementById('manualSubjectFields').children.length !== subjects.length) {
+        renderManualSubjectFields();
+      } else {
+        subjects.forEach((s, i) => {
+          const lbl = document.getElementById(`lbl${i}`);
+          if (lbl) lbl.textContent = `${s}(${maxScores[i]})`;
+        });
+      }
       renderProfileSelect();
       renderExamList(subjects);
       renderSliders(subjects);
@@ -378,7 +531,6 @@
       } else {
         summary.textContent = `${st.profileLabel} · 暂无成绩`;
       }
-
     }
 
     function renderExamList(subjects) {
@@ -421,8 +573,13 @@
       document.getElementById('btnCancelEdit').style.display = 'inline-block';
       document.getElementById('inName').value = e.name;
       document.getElementById('inRank').value = e.rank || '';
-      for (let i = 0; i < 6; i++) document.getElementById(`in${i}`).value = e.scores[i];
-      renderExamList(getSubjects());
+      const n = getMaxScores(st).length;
+      if (document.getElementById('manualSubjectFields').children.length !== n) renderManualSubjectFields();
+      for (let i = 0; i < n; i++) {
+        const inp = document.getElementById(`in${i}`);
+        if (inp) inp.value = e.scores[i] ?? '';
+      }
+      renderExamList(getSubjects(st));
     };
 
     function exitEditMode() {
@@ -432,7 +589,11 @@
       document.getElementById('btnCancelEdit').style.display = 'none';
       document.getElementById('inName').value = '';
       document.getElementById('inRank').value = '';
-      for (let i = 0; i < 6; i++) document.getElementById(`in${i}`).value = '';
+      const n = getMaxScores().length;
+      for (let i = 0; i < n; i++) {
+        const inp = document.getElementById(`in${i}`);
+        if (inp) inp.value = '';
+      }
     }
 
     function deleteExam(idx) {
@@ -454,9 +615,10 @@
       }
       const latest = st.exams[st.exams.length - 1];
       const base = sum(latest.scores);
+      const maxScores = getMaxScores(st);
 
-      for (let i = 0; i < 6; i++) {
-        const room = Math.max(0, Math.floor(MAX_SCORES[i] - latest.scores[i]));
+      for (let i = 0; i < maxScores.length; i++) {
+        const room = Math.max(0, Math.floor(maxScores[i] - (latest.scores[i] || 0)));
         if (st.simBoosts[i] > room) st.simBoosts[i] = room;
       }
 
@@ -472,8 +634,8 @@
 
       box.innerHTML = '';
       subjects.forEach((name, i) => {
-        const curSc = latest.scores[i];
-        const room = Math.max(0, Math.floor(MAX_SCORES[i] - curSc));
+        const curSc = latest.scores[i] || 0;
+        const room = Math.max(0, Math.floor(maxScores[i] - curSc));
         const boost = st.simBoosts[i] || 0;
         const row = document.createElement('div');
         row.className = 'slider-row';
@@ -716,7 +878,7 @@
       ctx.textAlign = 'right';
       ctx.font = `400 18px ${T.sans}`;
       ctx.letterSpacing = '0.5px';
-      ctx.fillText(`${cd.year} 高考倒计时 ${cd.days} 天`, x+w-inset, y+83);
+      ctx.fillText(cd.text, x+w-inset, y+83);
 
       ctx.textAlign = 'center';
       if (st.exams.length) {
@@ -813,14 +975,241 @@
       }
 
       const displayTitle = license.mode === 'buyer'
-        ? `${license.nick} · 模考复盘单`
-        : (st.studentName || '高三模考复盘单');
+        ? `${license.nick} · ${getModeSpec(st).titleDefault.replace(/^高三/, '')}`
+        : (st.studentName || getModeSpec(st).titleDefault);
       const footerLeft = cardSignature(st);
       if (cover) drawFrontPage(ctx, T, st, cd, displayTitle, footerLeft, sx, sy, sw, sh);
+      else if (mode === 'compare') drawComparePage(ctx, T, st, cd, displayTitle, footerLeft, sx, sy, sw, sh, subjects);
       else drawFullPage(ctx, T, st, cd, displayTitle, footerLeft, sx, sy, sw, sh, subjects);
       finishPaper(ctx, sx, sy, sw, sh, radius, st.style === 'obsidian');
       ctx.restore();
       drawPreviewNotice(ctx, W, H, T);
+    }
+
+    function drawComparePage(ctx, T, st, cd, displayTitle, footerLeft, sx, sy, sw, sh, subjects) {
+      const margin = sx, W = 1080, H = 1440;
+      const padX = margin >= 70 ? 54 : (margin > 0 ? 62 : 76);
+      const padY = margin >= 70 ? 48 : (margin > 0 ? 56 : 68);
+      const L = sx + padX;
+      const R = sx + sw - padX;
+      const CW = R - L;
+      let Y = sy + padY;
+      const footY = sy + sh - (margin >= 70 ? 28 : (margin > 0 ? 34 : 42));
+
+      function hRule(yPos, heavy = false) {
+        ctx.strokeStyle = heavy ? T.ink : T.line;
+        ctx.lineWidth = heavy ? 2 : 1.2;
+        ctx.beginPath(); ctx.moveTo(L, yPos); ctx.lineTo(R, yPos); ctx.stroke();
+      }
+
+      // 1. Masthead
+      ctx.textBaseline = 'alphabetic';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = T.ink;
+      ctx.font = `700 28px ${T.sans}`;
+      ctx.fillText(displayTitle, L, Y + 24);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = T.muted;
+      ctx.font = `500 17px ${T.sans}`;
+      ctx.fillText(cd.text, R, Y + 22);
+
+      Y += 44;
+      hRule(Y, true);
+      Y += 36;
+
+      if (st.exams.length < 2) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = T.muted;
+        ctx.font = `500 23px ${T.sans}`;
+        ctx.fillText('录入至少 2 次模考后自动生成进退步对比战报', W / 2, H / 2);
+        hRule(footY - 32);
+        ctx.textAlign = 'left';
+        ctx.font = `500 15.5px ${T.sans}`;
+        ctx.fillText(footerLeft, L, footY);
+        ctx.textAlign = 'right';
+        ctx.fillText(formatDateDot(), R, footY);
+        return;
+      }
+
+      const first = st.exams[0];
+      const latest = st.exams[st.exams.length - 1];
+      const firstTot = sum(first.scores);
+      const latestTot = sum(latest.scores);
+      const diffTot = Math.round((latestTot - firstTot) * 10) / 10;
+      const totalMax = getTotalMax(st);
+      const maxScores = getMaxScores(st);
+      const gap = Math.round((st.targetScore - latestTot) * 10) / 10;
+
+      // 2. Hero Comparison Banner
+      ctx.textAlign = 'left';
+      ctx.fillStyle = T.muted;
+      ctx.font = `500 18px ${T.sans}`;
+      ctx.fillText(`阶段对比  ·  ${first.name}  →  ${latest.name}`, L, Y + 16);
+
+      if (first.rank && latest.rank) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = T.accent;
+        ctx.font = `600 18px ${T.sans}`;
+        ctx.fillText(`${first.rank}  →  ${latest.rank}`, R, Y + 16);
+      }
+
+      // Big Before -> After total score
+      ctx.textAlign = 'left';
+      ctx.fillStyle = T.muted;
+      ctx.font = `600 50px ${T.serif}`;
+      ctx.fillText(String(firstTot), L, Y + 114);
+      const wFirst = ctx.measureText(String(firstTot)).width;
+
+      ctx.fillStyle = T.muted;
+      ctx.font = `400 32px ${T.sans}`;
+      ctx.fillText('→', L + wFirst + 18, Y + 106);
+
+      ctx.fillStyle = T.ink;
+      ctx.save();
+      ctx.letterSpacing = '-2px';
+      ctx.font = `700 ${margin >= 70 ? 96 : 106}px ${T.serif}`;
+      const xLatest = L + wFirst + 62;
+      ctx.fillText(String(latestTot), xLatest, Y + 122);
+      const wLatest = ctx.measureText(String(latestTot)).width;
+      ctx.restore();
+
+      ctx.fillStyle = T.muted;
+      ctx.font = `400 22px ${T.serif}`;
+      ctx.fillText(`/ ${totalMax}`, xLatest + wLatest + 10, Y + 118);
+
+      // Right Delta Summary
+      ctx.textAlign = 'right';
+      ctx.fillStyle = diffTot >= 0 ? T.up : T.down;
+      ctx.font = `700 44px ${T.serif}`;
+      ctx.fillText(`${diffTot >= 0 ? '+' : ''}${diffTot} 分`, R, Y + 86);
+
+      ctx.fillStyle = T.ink2;
+      ctx.font = `500 17px ${T.sans}`;
+      ctx.fillText(
+        gap > 0 ? `距 ${st.targetSchool} ${st.targetScore} 还差 ${gap} 分` : `已达 ${st.targetSchool} 目标线`,
+        R, Y + 122
+      );
+
+      Y += 156;
+      hRule(Y);
+      Y += 32;
+
+      // 3. Subject-by-Subject Progress Bars
+      ctx.textAlign = 'left';
+      ctx.fillStyle = T.ink;
+      ctx.font = `600 18px ${T.sans}`;
+      ctx.fillText('各科进退步拆解', L, Y + 14);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = T.muted;
+      ctx.font = `500 15px ${T.sans}`;
+      ctx.fillText(`${first.name} → ${latest.name}  /  涨跌`, R, Y + 14);
+
+      Y += 42;
+      const nSub = subjects.length;
+      const availH = (footY - 210) - Y;
+      const rowH = Math.min(82, Math.max(48, Math.floor(availH / nSub)));
+      const nameColW = 104;
+      const rightColW = 215;
+      const barX = L + nameColW;
+      const barW = CW - nameColW - rightColW;
+
+      const diffs = subjects.map((name, i) => {
+        const s0 = first.scores[i] || 0;
+        const s1 = latest.scores[i] || 0;
+        const mx = maxScores[i];
+        return { name, s0, s1, mx, d: Math.round((s1 - s0) * 10) / 10, rate1: s1 / mx };
+      });
+
+      diffs.forEach((item, idx) => {
+        const cy = Y + idx * rowH + rowH * 0.52;
+        if (idx > 0) {
+          ctx.strokeStyle = T.line; ctx.lineWidth = 0.8;
+          ctx.beginPath(); ctx.moveTo(L, Y + idx * rowH); ctx.lineTo(R, Y + idx * rowH); ctx.stroke();
+        }
+
+        // Subject label
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = T.ink;
+        ctx.font = `600 ${nSub >= 9 ? 17 : 19}px ${T.sans}`;
+        ctx.fillText(item.name, L, cy, nameColW - 10);
+
+        // Minimal dual-state progress bar
+        const bh = nSub >= 9 ? 8 : 10;
+        const r0 = Math.min(1, Math.max(0, item.s0 / item.mx));
+        const r1 = Math.min(1, Math.max(0, item.s1 / item.mx));
+        const minR = Math.min(r0, r1), maxR = Math.max(r0, r1);
+
+        rRect(ctx, barX, cy - bh / 2, barW, bh, bh / 2);
+        ctx.fillStyle = T.line; ctx.fill();
+
+        if (minR > 0) {
+          rRect(ctx, barX, cy - bh / 2, Math.max(bh, barW * minR), bh, bh / 2);
+          ctx.fillStyle = st.style === 'obsidian' ? 'rgba(242,242,240,0.28)' : 'rgba(24,24,27,0.20)';
+          ctx.fill();
+        }
+        if (maxR > minR) {
+          rRect(ctx, barX + barW * minR, cy - bh / 2, Math.max(6, barW * (maxR - minR)), bh, bh / 2);
+          ctx.fillStyle = item.d >= 0 ? T.up : T.down;
+          ctx.fill();
+        }
+
+        // Score shift text
+        ctx.textAlign = 'right';
+        ctx.fillStyle = T.ink2;
+        ctx.font = `500 ${nSub >= 9 ? 16 : 18}px ${T.sans}`;
+        ctx.fillText(`${item.s0} → ${item.s1}`, R - 78, cy);
+
+        // Delta readout
+        ctx.fillStyle = item.d > 0 ? T.up : (item.d < 0 ? T.down : T.muted);
+        ctx.font = `700 ${nSub >= 9 ? 17 : 19}px ${T.sans}`;
+        ctx.fillText(item.d > 0 ? `+${item.d}` : (item.d < 0 ? `${item.d}` : '持平'), R, cy);
+      });
+
+      Y += nSub * rowH + 18;
+      hRule(Y);
+      Y += 28;
+
+      // 4. Bottom 2-Column Highlight (Biggest Gain vs Next Focus)
+      const bestGain = diffs.slice().sort((a, b) => b.d - a.d)[0];
+      const weakest = diffs.slice().sort((a, b) => a.rate1 - b.rate1)[0];
+      const midX = L + CW * 0.5;
+
+      ctx.textBaseline = 'alphabetic';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = T.muted; ctx.font = `500 16px ${T.sans}`;
+      ctx.fillText('本阶段进步最大', L, Y + 14);
+      ctx.fillStyle = bestGain.d >= 0 ? T.up : T.ink;
+      ctx.font = `700 28px ${T.serif}`;
+      ctx.fillText(`${bestGain.name}  ${bestGain.d >= 0 ? '+' : ''}${bestGain.d} 分`, L, Y + 54);
+
+      ctx.strokeStyle = T.line; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(midX, Y + 4); ctx.lineTo(midX, Y + 64); ctx.stroke();
+
+      ctx.fillStyle = T.muted; ctx.font = `500 16px ${T.sans}`;
+      ctx.fillText('下阶段重点提分', midX + 28, Y + 14);
+      ctx.fillStyle = T.accent;
+      ctx.font = `700 28px ${T.serif}`;
+      ctx.fillText(`${weakest.name}  ${Math.round(weakest.rate1 * 100)}%`, midX + 28, Y + 54);
+
+      // Optional single concise sentence if space allows
+      const note = (st.advice || '').trim();
+      if (st.showReview && note && Y + 104 < footY - 40) {
+        ctx.fillStyle = T.ink2;
+        ctx.font = `400 17.5px ${T.sans}`;
+        const line = wrapLines(ctx, note, CW, 1)[0] || '';
+        ctx.fillText(line, L, Y + 98);
+      }
+
+      // 5. Footer
+      hRule(footY - 32);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = T.muted;
+      ctx.font = `500 15.5px ${T.sans}`;
+      ctx.fillText(footerLeft, L, footY);
+      ctx.textAlign = 'right';
+      ctx.fillText(formatDateDot(), R, footY);
     }
 
     function drawFullPage(ctx, T, st, cd, displayTitle, footerLeft, sx, sy, sw, sh, subjects) {
@@ -848,7 +1237,7 @@
       ctx.textAlign = 'right';
       ctx.fillStyle = T.muted;
       ctx.font = `500 17px ${T.sans}`;
-      ctx.fillText(`${cd.year} 高考倒计时 ${cd.days} 天`, R, Y + 22);
+      ctx.fillText(cd.text, R, Y + 22);
 
       Y += 44;
       hRule(Y, true);
@@ -886,9 +1275,11 @@
       ctx.fillText(String(total), L - 4, Y + 126, numW);
       ctx.restore();
 
+      const totalMax = getTotalMax(st);
+      const maxScores = getMaxScores(st);
       ctx.fillStyle = T.muted;
       ctx.font = `400 25px ${T.serif}`;
-      ctx.fillText('/ 750', L + numW + 8, Y + 122);
+      ctx.fillText(`/ ${totalMax}`, L + numW + 8, Y + 122);
 
       const splitX = L + CW * 0.53;
       ctx.strokeStyle = T.line;
@@ -942,18 +1333,24 @@
       hRule(Y);
       Y += st.showReview ? 24 : 52;
 
-      // 5. 6-SUBJECT HORIZONTAL TRANSCRIPT STRIP
+      // 5. N-SUBJECT HORIZONTAL TRANSCRIPT STRIP (Adapts cleanly to 4 / 6 / 7 / 9 subjects!)
+      const nSub = subjects.length;
       const weakestIdx = latest.scores
-        .map((sc, i) => ({ i, rate: sc / MAX_SCORES[i] }))
+        .slice(0, nSub)
+        .map((sc, i) => ({ i, rate: (sc || 0) / maxScores[i] }))
         .sort((a, b) => a.rate - b.rate)[0].i;
 
-      const colW = CW / 6;
+      const colW = CW / nSub;
+      const nameSz = nSub >= 9 ? 14.5 : (nSub >= 7 ? 15.5 : 17);
+      const scoreSz = nSub >= 9 ? 26 : (nSub >= 7 ? 30 : 34);
+      const subSz = nSub >= 9 ? 12.5 : (nSub >= 7 ? 14 : 15.5);
+
       subjects.forEach((name, i) => {
         const cx = L + colW * i + colW / 2;
-        const sc = latest.scores[i];
-        const mx = MAX_SCORES[i];
+        const sc = latest.scores[i] || 0;
+        const mx = maxScores[i];
         const boost = st.simBoosts[i] || 0;
-        const delta = prev ? Math.round((sc - prev.scores[i]) * 10) / 10 : null;
+        const delta = prev ? Math.round((sc - (prev.scores[i] || 0)) * 10) / 10 : null;
         const pct = Math.round((sc / mx) * 100);
         const isWeak = i === weakestIdx;
 
@@ -964,28 +1361,28 @@
 
         ctx.textAlign = 'center';
         ctx.fillStyle = T.muted;
-        ctx.font = `500 17px ${T.sans}`;
-        ctx.fillText(name, cx, Y + 20);
+        ctx.font = `500 ${nameSz}px ${T.sans}`;
+        ctx.fillText(name, cx, Y + 20, colW - 8);
         if (isWeak) {
           ctx.fillStyle = T.accent;
-          ctx.fillRect(cx - 9, Y + 30, 18, 2.5);
+          ctx.fillRect(cx - 8, Y + 30, 16, 2.5);
         }
 
         ctx.fillStyle = T.ink;
-        ctx.font = `700 34px ${T.serif}`;
+        ctx.font = `700 ${scoreSz}px ${T.serif}`;
         ctx.fillText(`${sc}`, cx, Y + 66);
 
         if (boost > 0) {
           ctx.fillStyle = T.sim;
-          ctx.font = `600 16px ${T.sans}`;
-          ctx.fillText(`+${boost} → ${sc + boost}`, cx, Y + 96);
+          ctx.font = `600 ${subSz}px ${T.sans}`;
+          ctx.fillText(nSub >= 9 ? `+${boost}` : `+${boost} → ${sc + boost}`, cx, Y + 96);
         } else if (delta !== null && delta !== 0) {
           ctx.fillStyle = delta > 0 ? T.up : T.down;
-          ctx.font = `600 15.5px ${T.sans}`;
-          ctx.fillText(`${delta > 0 ? '+' : ''}${delta}  ·  ${pct}%`, cx, Y + 96);
+          ctx.font = `600 ${subSz}px ${T.sans}`;
+          ctx.fillText(nSub >= 9 ? `${delta > 0 ? '+' : ''}${delta}` : `${delta > 0 ? '+' : ''}${delta}  ·  ${pct}%`, cx, Y + 96);
         } else {
           ctx.fillStyle = T.muted;
-          ctx.font = `500 15.5px ${T.sans}`;
+          ctx.font = `500 ${subSz}px ${T.sans}`;
           ctx.fillText(`${pct}%`, cx, Y + 96);
         }
       });
@@ -1138,10 +1535,12 @@
 
     function drawMinimalTrend(ctx, x, y, w, h, trendIdx, T) {
       const st = cur();
-      const values = st.exams.map(e => trendIdx === -1 ? sum(e.scores) : e.scores[trendIdx]);
+      const maxScores = getMaxScores(st);
+      const totalMax = getTotalMax(st);
+      const values = st.exams.map(e => trendIdx === -1 ? sum(e.scores) : (e.scores[trendIdx] || 0));
       const labels = st.exams.map(e => e.name);
-      const maxFull = trendIdx === -1 ? 750 : MAX_SCORES[trendIdx];
-      const targetVal = trendIdx === -1 ? st.targetScore : Math.round((st.targetScore / 750) * maxFull);
+      const maxFull = trendIdx === -1 ? totalMax : maxScores[trendIdx];
+      const targetVal = trendIdx === -1 ? st.targetScore : Math.round((st.targetScore / totalMax) * maxFull);
 
       const padL = 40, padR = 20, padT = 24, padB = 32;
       const pw = w - padL - padR, ph = h - padT - padB;
@@ -1208,10 +1607,14 @@
 
     function drawMinimalRadar(ctx, cx, cy, r, subjects, scores, T) {
       const st = cur();
-      const curRates = scores.map((s, i) => Math.min(1, Math.max(0.08, s / MAX_SCORES[i])));
-      const simRates = scores.map((s, i) => Math.min(1, Math.max(0.08, (s + (st.simBoosts[i] || 0)) / MAX_SCORES[i])));
+      const n = subjects.length;
+      const maxScores = getMaxScores(st);
+      const totalMax = getTotalMax(st);
+      const curRates = maxScores.map((mx, i) => Math.min(1, Math.max(0.08, (scores[i] || 0) / mx)));
+      const simRates = maxScores.map((mx, i) => Math.min(1, Math.max(0.08, ((scores[i] || 0) + (st.simBoosts[i] || 0)) / mx)));
       const hasSim = sum(st.simBoosts) > 0;
-      const targetRate = Math.min(1, st.targetScore / 750);
+      const targetRate = Math.min(1, st.targetScore / totalMax);
+      const step = (2 * Math.PI) / n;
 
       ctx.save();
       ctx.setLineDash([2.5, 3.5]);
@@ -1220,8 +1623,8 @@
       for (let lv = 1; lv <= 3; lv++) {
         const lr = (r * lv) / 3;
         ctx.beginPath();
-        for (let i = 0; i < 6; i++) {
-          const a = -Math.PI / 2 + (i * Math.PI) / 3;
+        for (let i = 0; i < n; i++) {
+          const a = -Math.PI / 2 + i * step;
           const px = cx + lr * Math.cos(a), py = cy + lr * Math.sin(a);
           if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
@@ -1230,8 +1633,9 @@
       }
       ctx.restore();
 
-      for (let i = 0; i < 6; i++) {
-        const a = -Math.PI / 2 + (i * Math.PI) / 3;
+      const lblFont = n >= 9 ? 12.5 : 14.5;
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + i * step;
         ctx.beginPath(); ctx.moveTo(cx, cy);
         ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
         ctx.save();
@@ -1241,15 +1645,15 @@
         ctx.restore();
 
         const lx = cx + (r + 22) * Math.cos(a), ly = cy + (r + 20) * Math.sin(a);
-        ctx.fillStyle = T.ink2; ctx.font = `600 14.5px ${T.sans}`;
+        ctx.fillStyle = T.ink2; ctx.font = `600 ${lblFont}px ${T.sans}`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(subjects[i], lx, ly);
       }
 
       ctx.save();
       ctx.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const a = -Math.PI / 2 + (i * Math.PI) / 3;
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + i * step;
         const px = cx + r * targetRate * Math.cos(a), py = cy + r * targetRate * Math.sin(a);
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
@@ -1260,17 +1664,16 @@
       if (hasSim) {
         ctx.save();
         ctx.beginPath();
-        for (let i = 0; i < 6; i++) {
-          const a = -Math.PI / 2 + (i * Math.PI) / 3;
+        for (let i = 0; i < n; i++) {
+          const a = -Math.PI / 2 + i * step;
           const px = cx + r * simRates[i] * Math.cos(a), py = cy + r * simRates[i] * Math.sin(a);
           if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
         ctx.closePath();
-        // Only shade the projected increase so the two fills do not stack.
         const gain = new Path2D();
         for (const rates of [simRates, curRates]) {
           rates.forEach((rate, i) => {
-            const a = -Math.PI / 2 + i * Math.PI / 3;
+            const a = -Math.PI / 2 + i * step;
             const x = cx + r * rate * Math.cos(a), y = cy + r * rate * Math.sin(a);
             if (i === 0) gain.moveTo(x, y); else gain.lineTo(x, y);
           });
@@ -1282,8 +1685,8 @@
       }
 
       ctx.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const a = -Math.PI / 2 + (i * Math.PI) / 3;
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + i * step;
         const px = cx + r * curRates[i] * Math.cos(a), py = cy + r * curRates[i] * Math.sin(a);
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
@@ -1296,7 +1699,10 @@
     // ================= EVENTS =================
     document.getElementById('btnOpenPro').addEventListener('click', () => openProModal());
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') document.getElementById('proModal').classList.remove('open');
+      if (e.key === 'Escape') {
+        document.getElementById('proModal').classList.remove('open');
+        document.getElementById('saveImgModal').classList.remove('open');
+      }
     });
     document.getElementById('btnClosePro').addEventListener('click', () => {
       document.getElementById('proModal').classList.remove('open');
@@ -1350,7 +1756,7 @@
       if (!isPro()) { openProModal('新建多档案需要 Pro 版'); return; }
       const name = prompt('输入新档案名称（例如：物理答疑-小明）', `学生 ${store.profiles.length + 1}`);
       if (!name || !name.trim()) return;
-      const p = makeDefaultProfile(name.trim());
+      const p = makeDefaultProfile(name.trim(), getModeKey(cur()));
       p.studentName = `${name.trim()} · 模考复盘`;
       p.exams = []; p.advice = '';
       store.profiles.push(p); store.activeId = p.id;
@@ -1378,12 +1784,37 @@
       });
     });
 
+    document.getElementById('examModeSelect').addEventListener('change', (e) => {
+      const nextMode = e.target.value;
+      const st = cur();
+      if (nextMode === getModeKey(st)) return;
+      if (st.exams.length && !confirm('切换考试模式将按新科目载入示例成绩（建议先导出备份或新建独立档案），确定切换吗？')) {
+        e.target.value = getModeKey(st);
+        return;
+      }
+      const spec = EXAM_MODES[nextMode];
+      st.examMode = nextMode;
+      st.studentName = spec.titleDefault;
+      st.targetSchool = spec.targetSchool;
+      st.targetScore = spec.targetScore;
+      st.advice = spec.advice;
+      st.todos = JSON.parse(JSON.stringify(spec.todos));
+      st.simBoosts = new Array(spec.maxScores.length).fill(0);
+      st.exams = JSON.parse(JSON.stringify(spec.demoExams));
+      delete st.archivedExams;
+      st.trendIdx = -1;
+      exitEditMode();
+      saveStore(); syncFormFields(); renderSidebar(); renderCardCanvas();
+      showToast('已切换考试模式');
+    });
+
     ['studentName', 'targetSchool', 'targetScore', 'comboSelect', 'watermark', 'adviceText'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => {
         const st = cur();
+        const totalMax = getTotalMax(st);
         if (license.mode !== 'buyer') st.studentName = document.getElementById('studentName').value;
         st.targetSchool = document.getElementById('targetSchool').value;
-        st.targetScore = Math.min(750, Math.max(300, Number(document.getElementById('targetScore').value) || 600));
+        st.targetScore = Math.min(totalMax, Math.max(Math.round(totalMax * 0.2), Number(document.getElementById('targetScore').value) || Math.round(totalMax * 0.8)));
         st.combo = document.getElementById('comboSelect').value;
         if (isPro() && id === 'watermark') {
           st.watermark = document.getElementById('watermark').value;
@@ -1398,15 +1829,17 @@
       if (!allowNewExam()) return;
       const raw = document.getElementById('quickInput').value.trim();
       if (!raw) return;
-      const nums = raw.match(/\d+(?:\.\d+)?/g);
-      if (!nums || nums.length < 6) { showToast('需要 6 科数字，例如：二模 112 125 130 84 85 87'); return; }
       const st = cur();
-      const scores = nums.slice(-6).map((v, i) => Math.min(MAX_SCORES[i], Math.max(0, Number(v))));
+      const maxScores = getMaxScores(st);
+      const n = maxScores.length;
+      const nums = raw.match(/\d+(?:\.\d+)?/g);
+      if (!nums || nums.length < n) { showToast(`需要 ${n} 科数字（${getModeSpec(st).quickPlaceholder}）`); return; }
+      const scores = nums.slice(-n).map((v, i) => Math.min(maxScores[i], Math.max(0, Number(v))));
       const first = raw.split(/[\s,，:：]+/)[0];
-      const name = (first && !/^\d/.test(first) && !/^[语数英物化生政地史]\d/.test(first))
+      const name = (first && !/^\d/.test(first) && !/^[语数英物化生政地史道专]\d/.test(first))
         ? first.slice(0, 10) : `第${st.exams.length + 1}次模考`;
       st.exams.push({ name, rank: '', scores });
-      st.simBoosts = [0,0,0,0,0,0];
+      st.simBoosts = new Array(n).fill(0);
       document.getElementById('quickInput').value = '';
       saveStore(); renderSidebar(); renderCardCanvas();
       showToast(`已添加「${name}」`);
@@ -1428,13 +1861,15 @@
     document.getElementById('btnManualAdd').addEventListener('click', () => {
       const st = cur();
       if (!st.exams[editingExamIdx] && !allowNewExam()) return;
+      const maxScores = getMaxScores(st);
+      const n = maxScores.length;
       const name = document.getElementById('inName').value.trim() || `第${st.exams.length + 1}次模考`;
       const rank = document.getElementById('inRank').value.trim();
       const scores = [];
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < n; i++) {
         const raw = document.getElementById(`in${i}`).value;
-        if (raw === '' || isNaN(Number(raw))) { showToast('请填完 6 科分数'); return; }
-        scores.push(Math.min(MAX_SCORES[i], Math.max(0, Number(raw))));
+        if (raw === '' || isNaN(Number(raw))) { showToast(`请填完 ${n} 科分数`); return; }
+        scores.push(Math.min(maxScores[i], Math.max(0, Number(raw))));
       }
       if (editingExamIdx >= 0 && st.exams[editingExamIdx]) {
         st.exams[editingExamIdx] = { name, rank, scores };
@@ -1442,10 +1877,10 @@
         exitEditMode();
       } else {
         st.exams.push({ name, rank, scores });
-        st.simBoosts = [0,0,0,0,0,0];
+        st.simBoosts = new Array(n).fill(0);
         document.getElementById('inName').value = '';
         document.getElementById('inRank').value = '';
-        for (let i = 0; i < 6; i++) document.getElementById(`in${i}`).value = '';
+        for (let i = 0; i < n; i++) document.getElementById(`in${i}`).value = '';
         showToast(`已添加「${name}」`);
       }
       saveStore(); renderSidebar(); renderCardCanvas();
@@ -1454,24 +1889,31 @@
     document.getElementById('btnSmartSim').addEventListener('click', () => {
       const st = cur();
       if (!st.exams.length) return;
+      const maxScores = getMaxScores(st);
+      const totalMax = getTotalMax(st);
+      const n = maxScores.length;
       const latest = st.exams[st.exams.length - 1];
       const gap = Math.ceil(st.targetScore - sum(latest.scores));
-      if (gap <= 0) { st.simBoosts = [0,0,0,0,0,0]; saveStore(); renderSidebar(); renderCardCanvas(); showToast('已达到目标总分'); return; }
-      const targetRate = Math.min(0.95, st.targetScore / 750);
-      const weights = latest.scores.map((sc, i) => Math.max(0.03, (targetRate + 0.06) - sc / MAX_SCORES[i]) * (MAX_SCORES[i] - sc));
+      if (gap <= 0) { st.simBoosts = new Array(n).fill(0); saveStore(); renderSidebar(); renderCardCanvas(); showToast('已达到目标总分'); return; }
+      const targetRate = Math.min(0.95, st.targetScore / totalMax);
+      const weights = maxScores.map((mx, i) => {
+        const sc = latest.scores[i] || 0;
+        return Math.max(0.03, (targetRate + 0.06) - sc / mx) * (mx - sc);
+      });
       const sumW = weights.reduce((a, b) => a + b, 0) || 1;
-      const boosts = [0,0,0,0,0,0];
+      const boosts = new Array(n).fill(0);
       let alloc = 0;
-      for (let i = 0; i < 6; i++) {
-        boosts[i] = Math.min(Math.floor(MAX_SCORES[i] - latest.scores[i]), Math.round((weights[i] / sumW) * gap));
+      for (let i = 0; i < n; i++) {
+        boosts[i] = Math.min(Math.floor(maxScores[i] - (latest.scores[i] || 0)), Math.round((weights[i] / sumW) * gap));
         alloc += boosts[i];
       }
       let g = 0;
-      while (alloc < gap && g++ < 200) {
+      while (alloc < gap && g++ < 300) {
         let best = -1, minR = 99;
-        for (let i = 0; i < 6; i++) {
-          if (latest.scores[i] + boosts[i] + 1 <= MAX_SCORES[i]) {
-            const r = (latest.scores[i] + boosts[i]) / MAX_SCORES[i];
+        for (let i = 0; i < n; i++) {
+          const sc = latest.scores[i] || 0;
+          if (sc + boosts[i] + 1 <= maxScores[i]) {
+            const r = (sc + boosts[i]) / maxScores[i];
             if (r < minR) { minR = r; best = i; }
           }
         }
@@ -1484,7 +1926,7 @@
     });
 
     document.getElementById('btnResetSim').addEventListener('click', () => {
-      cur().simBoosts = [0,0,0,0,0,0];
+      cur().simBoosts = new Array(getMaxScores().length).fill(0);
       saveStore(); renderSidebar(); renderCardCanvas();
     });
 
@@ -1597,7 +2039,7 @@
 
     document.getElementById('btnDemo').addEventListener('click', () => {
       const st = cur();
-      const fresh = makeDefaultProfile(st.profileLabel);
+      const fresh = makeDefaultProfile(st.profileLabel, getModeKey(st));
       if (st.archivedExams?.length) fresh.archivedExams = st.archivedExams;
       fresh.id = st.id; fresh.style = st.style; fresh.framePadding = st.framePadding;
       const idx = store.profiles.findIndex(p => p.id === st.id);
@@ -1609,7 +2051,7 @@
     document.getElementById('btnClear').addEventListener('click', () => {
       if (!confirm('清空当前档案的全部成绩记录？')) return;
       const st = cur();
-      st.exams = []; st.simBoosts = [0,0,0,0,0,0];
+      st.exams = []; st.simBoosts = new Array(getMaxScores(st).length).fill(0);
       exitEditMode(); saveStore(); renderSidebar(); renderCardCanvas();
     });
 
@@ -1626,15 +2068,49 @@
       }
     });
 
-    document.getElementById('btnExport').addEventListener('click', async () => {
+    let lastExportUrl = '', lastExportFilename = '模考复盘单.png';
+    async function runExportPng(openMobileSheet = false) {
       if (!allowOutput()) return;
       if (!await renderCardCanvas() || needsProForCurrentCard()) return;
       const st = cur();
+      lastExportUrl = document.getElementById('previewCanvas').toDataURL('image/png');
+      const suffix = st.layoutMode === 'cover' ? '_封面' : (st.layoutMode === 'compare' ? '_对比战报' : '');
+      lastExportFilename = `${(license.mode === 'buyer' ? license.nick : st.studentName) || '模考复盘单'}${suffix}.png`;
+
+      const isMobileLike = openMobileSheet || window.innerWidth <= 960;
+      if (isMobileLike) {
+        document.getElementById('saveImgPreview').src = lastExportUrl;
+        document.getElementById('saveImgModal').classList.add('open');
+      }
       const a = document.createElement('a');
-      a.href = document.getElementById('previewCanvas').toDataURL('image/png');
-      a.download = `${(license.mode === 'buyer' ? license.nick : st.studentName) || '模考复盘单'}${st.layoutMode === 'cover' ? '_封面' : ''}.png`;
+      a.href = lastExportUrl;
+      a.download = lastExportFilename;
       a.click();
-      showToast('已导出 1080×1440 高清 PNG');
+      showToast(isMobileLike ? '已生成高清原图，可长按保存到相册' : '已导出 1080×1440 高清 PNG');
+    }
+
+    document.getElementById('btnExport').addEventListener('click', () => runExportPng(false));
+    document.getElementById('btnMobileExport').addEventListener('click', () => runExportPng(true));
+    document.getElementById('btnTriggerDownload').addEventListener('click', () => {
+      if (!lastExportUrl) return;
+      const a = document.createElement('a');
+      a.href = lastExportUrl;
+      a.download = lastExportFilename;
+      a.click();
+    });
+    document.getElementById('btnCloseSaveImg').addEventListener('click', () => {
+      document.getElementById('saveImgModal').classList.remove('open');
+    });
+    document.getElementById('saveImgModal').addEventListener('click', (e) => {
+      if (e.target.id === 'saveImgModal') document.getElementById('saveImgModal').classList.remove('open');
+    });
+    document.querySelectorAll('#mobileDock .dock-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = btn.dataset.mview;
+        document.body.setAttribute('data-mobile-view', v);
+        document.querySelectorAll('#mobileDock .dock-tab').forEach(b => b.classList.toggle('active', b === btn));
+        if (v === 'preview') renderCardCanvas();
+      });
     });
 
     // ZIP (store). PNG is already compressed. This also works under file://.
@@ -1705,19 +2181,20 @@
         const title = (license.mode === 'buyer' ? license.nick : st.studentName) || '模考复盘单';
         const page = document.createElement('canvas');
         page.width = 1080; page.height = 1440;
-        const files = await Promise.all(['cover','full'].map(async mode => {
-          paintSheet(page,mode,photo);
-          const blob = await new Promise(resolve => page.toBlob(resolve,'image/png'));
-          return {name:mode === 'cover' ? '01-极简封面卡.png' : '02-完整复盘单.png',
-                  data:new Uint8Array(await blob.arrayBuffer())};
+        const modesToExport = st.exams.length >= 2 ? ['cover', 'full', 'compare'] : ['cover', 'full'];
+        const nameMap = { cover: '01-极简封面卡.png', full: '02-完整复盘单.png', compare: '03-进退步对比战报.png' };
+        const files = await Promise.all(modesToExport.map(async mode => {
+          paintSheet(page, mode, photo);
+          const blob = await new Promise(resolve => page.toBlob(resolve, 'image/png'));
+          return { name: nameMap[mode], data: new Uint8Array(await blob.arrayBuffer()) };
         }));
         const a = document.createElement('a');
         if (!allowOutput(true)) return;
         a.href = URL.createObjectURL(makePrintArchive(files));
-        a.download = title+'_封面与内页.zip';
+        a.download = title + '_复盘套图.zip';
         a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href),30000);
-        showToast('已成套导出两张 PNG');
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+        showToast(`已成套导出 ${files.length} 张 PNG`);
       } catch (error) {
         showToast('成套导出失败，请分别导出 PNG');
       } finally {

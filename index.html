@@ -604,16 +604,120 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* ================= MOBILE SAVE SHEET & BOTTOM DOCK ================= */
+    .mobile-dock {
+      display: none;
+    }
+
+    .save-sheet-img {
+      width: 100%;
+      max-height: 66dvh;
+      object-fit: contain;
+      display: block;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: #F4F4F2;
+      -webkit-touch-callout: default;
+      user-select: auto;
+    }
+
     @media (max-width: 960px) {
-      .studio { grid-template-columns: 1fr; height: auto; overflow: visible; }
-      .stage { order: -1; height: auto; }
-      #previewCanvas { height: auto; width: 100%; max-width: 440px; }
-      .sidebar { height: auto; overflow: visible; border-right: none; border-top: 1px solid var(--line); }
-      .side-body { overflow: visible; }
+      html, body {
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .studio {
+        display: block;
+        height: 100dvh;
+        overflow: hidden;
+        position: relative;
+      }
+      .sidebar, .stage {
+        position: absolute;
+        inset: 0 0 calc(58px + env(safe-area-inset-bottom, 0px)) 0;
+        height: auto;
+        border-right: none;
+        border-top: none;
+      }
+      body[data-mobile-view="preview"] .sidebar { display: none; }
+      body[data-mobile-view="preview"] .stage { display: flex; }
+      body[data-mobile-view="edit"] .stage { display: none; }
+      body[data-mobile-view="edit"] .sidebar { display: flex; }
+
+      .stage-bar {
+        height: auto;
+        padding: 10px 16px;
+        gap: 8px;
+      }
+      .stage-actions { display: none; }
+      .stage-canvas-wrap {
+        padding: 14px 16px 18px;
+        align-items: center;
+      }
+      #previewCanvas {
+        height: auto;
+        max-height: 100%;
+        width: auto;
+        max-width: 100%;
+        aspect-ratio: 3 / 4;
+      }
+      .side-header { padding: 12px 16px; }
+      .side-body { padding: 14px 16px 28px; -webkit-overflow-scrolling: touch; }
+      .field input, .field select, .field textarea, .paste-row input, .todo-item input[type="text"] {
+        font-size: 16px;
+        padding: 9px 11px;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        width: 20px;
+        height: 20px;
+      }
+      .toast {
+        bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .mobile-dock {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: calc(58px + env(safe-area-inset-bottom, 0px));
+        padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 8px;
+        align-items: center;
+        z-index: 300;
+      }
+      .dock-tab {
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        height: 40px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: #FAFAFA;
+        color: var(--ink-2);
+        cursor: pointer;
+        transition: all 0.14s;
+      }
+      .dock-tab.active {
+        background: #F1F1EE;
+        border-color: var(--ink);
+        color: var(--ink);
+        font-weight: 650;
+      }
+      .dock-export {
+        height: 40px;
+        padding: 0 16px;
+        font-size: 13px;
+      }
     }
   </style>
 </head>
-<body>
+<body data-mobile-view="preview">
   <div class="studio">
     <!-- Left Minimal Editor -->
     <aside class="sidebar">
@@ -643,10 +747,15 @@
             </div>
             <div class="row-2">
               <div class="field">
-                <label>复盘单标题 <span id="titleBindHint" style="font-size:10.5px;color:var(--green);"></span></label>
-                <input id="studentName" type="text" placeholder="高三模考复盘单" />
+                <label>考试模式</label>
+                <select id="examModeSelect">
+                  <option value="gaokao">新高考 6科 (750分)</option>
+                  <option value="gaoyi">高一全科 9科 (1050分)</option>
+                  <option value="zhongkao">初三中考 7科 (680分)</option>
+                  <option value="kaoyan">考研冲刺 4科 (500分)</option>
+                </select>
               </div>
-              <div class="field">
+              <div class="field" id="comboField">
                 <label>选科组合</label>
                 <select id="comboSelect">
                   <option value="物,化,生">物化生</option>
@@ -658,6 +767,10 @@
                 </select>
               </div>
             </div>
+            <div class="field">
+              <label>复盘单标题 <span id="titleBindHint" style="font-size:10.5px;color:var(--green);"></span></label>
+              <input id="studentName" type="text" placeholder="高三模考复盘单" />
+            </div>
             <div class="row-2">
               <div class="field">
                 <label>目标院校 / 方向</label>
@@ -665,7 +778,7 @@
               </div>
               <div class="field">
                 <label>目标总分</label>
-                <input id="targetScore" type="number" min="350" max="745" />
+                <input id="targetScore" type="number" min="100" max="1050" />
               </div>
             </div>
           </div>
@@ -683,12 +796,7 @@
             <div class="manual-grid" id="manualGrid">
               <div class="field span-2"><label>考试名称</label><input id="inName" type="text" placeholder="高三二模" /></div>
               <div class="field"><label>排名（选填）</label><input id="inRank" type="text" placeholder="如 校排42" /></div>
-              <div class="field"><label id="lbl0">语文</label><input id="in0" type="number" step="0.5" min="0" max="150" /></div>
-              <div class="field"><label id="lbl1">数学</label><input id="in1" type="number" step="0.5" min="0" max="150" /></div>
-              <div class="field"><label id="lbl2">英语</label><input id="in2" type="number" step="0.5" min="0" max="150" /></div>
-              <div class="field"><label id="lbl3">物理</label><input id="in3" type="number" step="0.5" min="0" max="100" /></div>
-              <div class="field"><label id="lbl4">化学</label><input id="in4" type="number" step="0.5" min="0" max="100" /></div>
-              <div class="field"><label id="lbl5">生物</label><input id="in5" type="number" step="0.5" min="0" max="100" /></div>
+              <div id="manualSubjectFields" class="span-3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;"></div>
               <div class="span-3" style="display:flex;gap:8px;margin-top:4px;">
                 <button class="btn-dark" id="btnManualAdd" style="flex:1;">确认添加</button>
                 <button class="btn-outline" id="btnCancelEdit" style="display:none;">取消编辑</button>
@@ -772,6 +880,7 @@
             <div class="chip-row" id="layoutChips" role="group" aria-label="版面">
               <button class="chip active" data-layout="full" aria-pressed="true">完整复盘单</button>
               <button class="chip" data-layout="cover" aria-pressed="false">极简封面卡 <span class="pro-pill pro-tag">Pro</span></button>
+              <button class="chip" data-layout="compare" aria-pressed="false">对比战报卡 <span class="pro-pill pro-tag">Pro</span></button>
             </div>
           </div>
 
@@ -901,6 +1010,28 @@
         <button class="btn-outline" id="btnLogoutPro">退出当前激活状态</button>
       </div>
     </div>
+  </div>
+
+  <!-- Mobile Long-Press Image Save Sheet (WeChat / Xiaohongshu / iOS WebView friendly) -->
+  <div class="modal-bg" id="saveImgModal" role="dialog" aria-modal="true" aria-labelledby="saveImgTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="saveImgTitle">长按图片保存到相册</h2>
+        <button class="link-btn" id="btnCloseSaveImg">关闭</button>
+      </div>
+      <p class="access-hint" style="margin-bottom:12px;">微信 / 小红书内置浏览器如未自动下载，直接长按下方高清原图即可保存至相册。</p>
+      <img id="saveImgPreview" class="save-sheet-img" alt="高清复盘单" />
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="btn-dark" id="btnTriggerDownload" style="flex:1;">再次尝试直接下载</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation Dock -->
+  <div class="mobile-dock" id="mobileDock">
+    <button class="dock-tab active" data-mview="preview">预览成图</button>
+    <button class="dock-tab" data-mview="edit">编辑数据</button>
+    <button class="btn-dark dock-export" id="btnMobileExport">保存图片</button>
   </div>
 
   <div class="toast" id="toast">已保存</div>
