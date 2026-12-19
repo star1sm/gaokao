@@ -3,9 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>模考复盘单 · 免费体验</title>
-  <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src data: blob: 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>模考复盘单</title>
   <style>
     :root {
       --ui-bg: #F3F3F1;
@@ -96,6 +94,22 @@
 
     .icon-btn:hover { border-color: var(--ink); color: var(--ink); }
 
+    .pro-status-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 650;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: #F7F7F5;
+      color: var(--ink-2);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .pro-status-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .pro-status-btn.unlocked { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
 
     .link-btn {
       background: none;
@@ -180,6 +194,16 @@
       gap: 6px;
     }
 
+    .pro-pill {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #F1F1EE;
+      color: var(--ink-2);
+      border: 1px solid var(--line);
+    }
 
     .row-2 {
       display: grid;
@@ -469,15 +493,71 @@
       background: #FFFFFF;
     }
 
-    .access-hint {font-size:12px;line-height:1.7;color:var(--ink-2)}
-    #historyHint {margin-bottom:8px}
-    .side-header strong {font-size:15px;font-weight:650}
-    #basicNote {font-size:12px;color:var(--ink-2)}
-    .stage-info {flex-wrap:wrap;gap:6px 12px}
-    .stage-actions {flex:none}
-    .stage-bar {height:auto;min-height:56px;padding:10px 18px;flex-wrap:wrap}
-    @media(max-width:660px){.stage-canvas-wrap{padding:16px}.stage-actions{width:100%}.stage-actions button{flex:1}.side-header{gap:8px}}
+    /* ================= PRO ACTIVATION MODAL ================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.45);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 500;
+    }
 
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 { font-size: 16px; font-weight: 700; }
+
+    .perk-list {
+      list-style: none;
+      margin: 0 0 16px;
+      padding: 12px 14px;
+      background: #F8F8F6;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .buy-hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .modal { max-height: calc(100dvh - 40px); overflow-y: auto; }
+    .modal-head { gap: 14px; }
+    .modal-head h2 { line-height: 1.55; text-wrap: balance; }
+    #btnClosePro { flex: none; }
+    .perk-list { line-height: 1.65; gap: 8px; }
+    .perk-list li { padding-left: 1.35em; text-indent: -1.35em; }
+    .access-hint { font-size: 12px; line-height: 1.65; color: var(--ink-2); }
+    #outputHint { margin-bottom: 14px; }
+    #historyHint { margin-bottom: 8px; }
     .review-switch { display: flex; gap: 8px; align-items: center; cursor: pointer; }
     #showReview {
       appearance: none; width: 32px; height: 18px; margin-left: auto;
@@ -496,6 +576,15 @@
       .stage-actions button { white-space: nowrap; }
     }
 
+    .pro-active-box {
+      padding: 14px;
+      background: #F6F8F6;
+      border: 1px solid #DCE7DF;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--green);
+      margin-bottom: 14px;
+    }
 
     .toast {
       position: fixed;
@@ -529,8 +618,12 @@
     <!-- Left Minimal Editor -->
     <aside class="sidebar">
       <div class="side-header">
-        <strong>模考复盘单</strong>
-        <span class="access-hint">免费体验 · 数据仅保存在本机</span>
+        <div class="profile-bar">
+          <select id="profileSelect" class="profile-select" title="切换档案"></select>
+          <button class="icon-btn" id="btnNewProfile">+ 新建</button>
+          <button class="link-btn danger" id="btnDelProfile">删</button>
+        </div>
+        <button class="pro-status-btn" id="btnOpenPro">解锁 Pro</button>
       </div>
 
       <nav class="side-tabs" id="sideTabs">
@@ -550,7 +643,7 @@
             </div>
             <div class="row-2">
               <div class="field">
-                <label>复盘单标题 </label>
+                <label>复盘单标题 <span id="titleBindHint" style="font-size:10.5px;color:var(--green);"></span></label>
                 <input id="studentName" type="text" placeholder="高三模考复盘单" />
               </div>
               <div class="field">
@@ -572,7 +665,7 @@
               </div>
               <div class="field">
                 <label>目标总分</label>
-                <input id="targetScore" type="number" min="300" max="750" step="0.5" />
+                <input id="targetScore" type="number" min="350" max="745" />
               </div>
             </div>
           </div>
@@ -617,7 +710,7 @@
         <div class="tab-pane" id="pane-boost">
           <div class="section">
             <div class="sec-head">
-              <span class="sec-label">各科提分测算</span>
+              <span class="sec-label">各科提分测算 <span class="pro-pill pro-tag">Pro</span></span>
               <div style="display:flex;gap:8px;">
                 <button class="btn-outline" id="btnResetSim">清零</button>
                 <button class="btn-dark" id="btnSmartSim">自动补齐缺口</button>
@@ -636,6 +729,7 @@
           <div class="section">
             <label class="review-switch sec-label">
               在卡片上展示复盘清单与评语
+              <span class="pro-pill pro-tag">Pro</span>
               <input id="showReview" type="checkbox" role="switch" checked />
             </label>
           </div>
@@ -661,8 +755,9 @@
             <div class="field">
               <label>
                 <span>底部署名</span>
+                <span class="pro-pill" id="watermarkProPill">Pro 可改</span>
               </label>
-              <input id="watermark" type="text" readonly value="小红书@Star1sm" />
+              <input id="watermark" type="text" placeholder="自定义底部署名，留空则隐藏" />
             </div>
           </div>
         </div>
@@ -672,10 +767,11 @@
           <div class="section">
             <div class="sec-head">
               <span class="sec-label">版面</span>
+              <button class="link-btn" id="btnExportPair" title="下载含两张 1080 × 1440 PNG 的 ZIP 文件">成套导出 ZIP</button>
             </div>
             <div class="chip-row" id="layoutChips" role="group" aria-label="版面">
               <button class="chip active" data-layout="full" aria-pressed="true">完整复盘单</button>
-              <button class="chip" data-layout="cover" aria-pressed="false">极简封面卡</button>
+              <button class="chip" data-layout="cover" aria-pressed="false">极简封面卡 <span class="pro-pill pro-tag">Pro</span></button>
             </div>
           </div>
 
@@ -684,34 +780,34 @@
             <div class="style-grid" id="styleGrid">
               <button class="style-option active" data-style="swiss-paper">
                 <div class="style-swatch" style="background:#F8F7F4;"><div class="style-swatch-inner" style="background:#FFFFFF;border:1px solid #E2E0DA;"></div></div>
-                <div class="style-name-row"><span class="style-name">极简白纸</span></div>
+                <div class="style-name-row"><span class="style-name">极简白纸</span><span class="pro-pill">免费</span></div>
                 <div class="style-desc">纯白排印 · 朱砂点缀</div>
               </button>
               <button class="style-option" data-style="book-paper">
                 <div class="style-swatch" style="background:#F3EDE2;"><div class="style-swatch-inner" style="background:#F9F5EC;border:1px solid #E3DACB;"></div></div>
-                <div class="style-name-row"><span class="style-name">书页米白</span></div>
+                <div class="style-name-row"><span class="style-name">书页米白</span><span class="pro-pill pro-tag">Pro</span></div>
                 <div class="style-desc">温润纸张 · 焦糖排印</div>
               </button>
               <button class="style-option" data-style="cream-frame">
                 <div class="style-swatch" id="swatchCream"><div class="style-swatch-inner"></div></div>
-                <div class="style-name-row"><span class="style-name">奶油光影相纸</span></div>
+                <div class="style-name-row"><span class="style-name">奶油光影相纸</span><span class="pro-pill pro-tag">Pro</span></div>
                 <div class="style-desc">晨光纱帘实拍画框</div>
               </button>
               <button class="style-option" data-style="sky-frame">
                 <div class="style-swatch" id="swatchSky"><div class="style-swatch-inner"></div></div>
-                <div class="style-name-row"><span class="style-name">日系晴空相纸</span></div>
+                <div class="style-name-row"><span class="style-name">日系晴空相纸</span><span class="pro-pill pro-tag">Pro</span></div>
                 <div class="style-desc">35mm 胶片云朵画框</div>
               </button>
               <button class="style-option" data-style="obsidian">
                 <div class="style-swatch" id="swatchDark"><div class="style-swatch-inner" style="background:#14161B;border:1px solid #2A2D36;"></div></div>
-                <div class="style-name-row"><span class="style-name">石墨暗黑</span></div>
+                <div class="style-name-row"><span class="style-name">石墨暗黑</span><span class="pro-pill pro-tag">Pro</span></div>
                 <div class="style-desc">低对比克制暗调</div>
               </button>
             </div>
           </div>
 
           <div class="section">
-            <div class="sec-head"><span class="sec-label">走势图展示科目</span></div>
+            <div class="sec-head"><span class="sec-label">走势图展示科目 <span class="pro-pill pro-tag">单科 Pro</span></span></div>
             <div class="chip-row" id="trendSubjectChips"></div>
           </div>
 
@@ -726,7 +822,7 @@
 
           <div class="section">
             <div class="sec-head">
-              <span class="sec-label">自定义相纸背景图</span>
+              <span class="sec-label">自定义相纸背景图 <span class="pro-pill pro-tag">Pro</span></span>
             </div>
             <input type="file" id="bgFileInput" accept="image/*" style="display:none;" />
             <div style="display:flex;gap:8px;">
@@ -753,7 +849,6 @@
         <div class="stage-info">
           <span>3:4 竖版 · 1080 × 1440</span>
           <span id="stageExamSummary" style="color:var(--muted);"></span>
-          <span id="basicNote" hidden>当前效果仅供预览，导出为白纸总分成绩单</span>
         </div>
         <div class="stage-actions">
           <button class="btn-outline" id="btnCopyImg">复制图片</button>
@@ -767,8 +862,48 @@
     </main>
   </div>
 
+  <!-- Clean Minimal Pro Activation Modal -->
+  <div class="modal-bg" id="proModal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="proModalTitle">解锁 Pro 完整版</h2>
+        <button class="link-btn" id="btnClosePro">关闭</button>
+      </div>
 
-  <div class="toast" id="toast" role="status">已保存</div>
+      <div id="proAlreadyBox" class="pro-active-box" style="display:none;"></div>
+
+      <div id="proUnlockForm">
+        <p id="outputHint" class="access-hint" hidden></p>
+        <ul class="perk-list">
+          <li>— 解锁「完整复盘清单 + 提分测算 + 单科逆袭走势」高清导出</li>
+          <li>— 解锁「小红书极简封面卡」与全部实拍光影相纸、自定义上传照片背景</li>
+          <li>— 解除 3 次模考上限，无限次记录陪跑整个高三 + 支持多档案</li>
+          <li>— 彻底去除全图斜向水印，自由修改或隐藏底部署名，本机永久有效</li>
+        </ul>
+
+        <div class="buy-hint" id="buyHintText"></div>
+
+        <div class="field">
+          <label>绑定昵称（下单时发给作者的昵称）</label>
+          <input id="proNickInput" type="text" placeholder="如：小林冲985（管理员码可留空）" />
+        </div>
+        <div class="field">
+          <label>专属激活码</label>
+          <input id="proCodeInput" type="text" placeholder="如：GK-XXXX-XXXX" style="text-transform:uppercase;letter-spacing:0.06em;" />
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:16px;">
+          <button class="btn-dark" id="btnActivatePro" style="flex:1;">立即验证解锁</button>
+        </div>
+      </div>
+
+      <div id="proManageActions" style="display:none;justify-content:flex-end;">
+        <button class="btn-outline" id="btnLogoutPro">退出当前激活状态</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已保存</div>
 
   <script src="./backgrounds.js"></script>
   <script src="./app.js"></script>

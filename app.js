@@ -1,25 +1,64 @@
 'use strict';
-(async()=>{
-    const STORAGE_KEY = 'star1sm_free_records_v1';
-    const MAX_SCORES = [150,150,150,100,100,100];
-    const FREE_MARK = '小红书@Star1sm';
-    const FREE_LIMIT = 3;
+(function () {
 
-    function checkProfile(p) {
-      const exam=e=>e && typeof e.name==='string' && typeof e.rank==='string' &&
-        Array.isArray(e.scores) && e.scores.length===6 && e.scores.every((n,i)=>Number.isFinite(n)&&n>=0&&n<=MAX_SCORES[i]);
-      return p && ['id','profileLabel','studentName','combo','targetSchool','advice'].every(k=>typeof p[k]==='string') &&
-        Array.from(document.getElementById('comboSelect').options).some(o=>o.value===p.combo) &&
-        Array.isArray(p.exams) && p.exams.every(exam) &&
-        (p.archivedExams==null||Array.isArray(p.archivedExams)&&p.archivedExams.every(exam)) &&
-        ['swiss-paper','book-paper','cream-frame','sky-frame','obsidian'].includes(p.style) &&
-        Number.isFinite(p.targetScore)&&p.targetScore>=0&&p.targetScore<=750 &&
-        [0,52,80].includes(p.framePadding) && Number.isInteger(p.trendIdx)&&p.trendIdx>=-1&&p.trendIdx<=5&&
-        Array.isArray(p.todos)&&p.todos.every(t=>typeof t.text==='string'&&typeof t.done==='boolean') &&
-        Array.isArray(p.simBoosts)&&p.simBoosts.length===6&&p.simBoosts.every(n=>Number.isFinite(n)&&n>=0)&&
-        (!p.customBg||/^data:image\/(png|webp|jpeg|avif|gif|bmp);base64,/.test(p.customBg));
+    const _d = (a, k) => String.fromCharCode(...a.map((v, i) => v ^ ((k + i * 7) & 255)));
+    const _cfg = {
+      freeFooterText: '小红书 @Star1sm · 模考复盘工具',
+      buyHintText: '获取方式：前往小红书 @Star1sm 主页橱窗下单 9.9 元（订单备注想绑定的昵称），获取专属激活码。'
+    };
+    const _p1 = [28,41,80,72,66,33,214,216,198,222,232,231,240,132,141,246,253,141,143,215];
+    const _p2 = [206,219,174,166,144,243,254,251,146,156,138,132,130,165,175,191,176,78,88,60,37,46,21];
+    const _p3 = [8,20,26,23,43,51,60,45,207,205,221];
+
+    const STORAGE_KEY = 'gaokao_studio_profiles_v7';
+    const LICENSE_KEY = 'gaokao_studio_license_v7';
+    const MAX_SCORES = [150, 150, 150, 100, 100, 100];
+
+    function _v(inputStr, pArr, pKey) {
+      const s = _d(pArr, pKey) + '::' + inputStr.trim().toLowerCase();
+      let h1 = 0x811c9dc5 >>> 0;
+      let h2 = 0x9e3779b1 >>> 0;
+      for (let i = 0; i < s.length; i++) {
+        const c = s.charCodeAt(i);
+        h1 ^= c;
+        h1 = Math.imul(h1, 0x01000193) >>> 0;
+        h2 ^= (c + i * 31);
+        h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+      }
+      h1 = (h1 ^ (h1 >>> 16)) >>> 0;
+      h2 = (h2 ^ (h2 >>> 13)) >>> 0;
+      const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+      let out = '';
+      let n1 = h1, n2 = h2;
+      for (let i = 0; i < 4; i++) { out += chars[n1 % chars.length]; n1 = Math.floor(n1 / chars.length); }
+      out += '-';
+      for (let i = 0; i < 4; i++) { out += chars[n2 % chars.length]; n2 = Math.floor(n2 / chars.length); }
+      return 'GK-' + out;
     }
 
+    const _mk = _v(_d(_p3, 73), _p2, 137);
+
+    function loadLicense() {
+      try {
+        const raw = localStorage.getItem(LICENSE_KEY);
+        if (raw) {
+          const lic = JSON.parse(raw);
+          if (lic.mode === 'master' && lic.code === _mk) return lic;
+          if (lic.mode === 'buyer' && lic.nick && lic.code === _v(lic.nick, _p1, 91)) return lic;
+        }
+      } catch (e) {}
+      return { mode: 'free', nick: '', code: '' };
+    }
+
+    let license = loadLicense();
+    const isPro = () => license.mode === 'buyer' || license.mode === 'master';
+    const isMaster = () => license.mode === 'master';
+    const FREE_MARK = '小红书@Star1sm';
+    const DEFAULT_PRO_SIGNATURE = _cfg.freeFooterText;
+
+    function cardSignature(profile) {
+      return isPro() ? profile.watermark : FREE_MARK;
+    }
 
     function makeDefaultProfile(label = '示例档案') {
       return {
@@ -27,7 +66,7 @@
         profileLabel: label,
         style: 'swiss-paper',
         layoutMode: 'full',
-        showReview: false,
+        showReview: true,
         framePadding: 0,
         trendIdx: -1,
         customBg: '',
@@ -35,7 +74,7 @@
         targetSchool: '985工科',
         targetScore: 635,
         combo: '物,化,生',
-        watermark: FREE_MARK,
+        watermark: DEFAULT_PRO_SIGNATURE,
         advice: '本次失分主要集中在数学中档计算与物理过程拆解，下周不盲目刷整套新卷，先吃透这次错题。',
         todos: [
           { done: false, text: '数学选填限时 35 分钟，草稿纸分区防抄错' },
@@ -56,7 +95,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length && parsed.profiles.every(checkProfile)) return parsed;
+          if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length) return parsed;
         }
       } catch (e) {}
       const first = makeDefaultProfile('示例档案');
@@ -75,7 +114,12 @@
       if (typeof p.framePadding !== 'number') p.framePadding = 0;
       if (p.layoutMode !== 'cover') p.layoutMode = 'full';
       if (typeof p.showReview !== 'boolean') p.showReview = true;
-      p.watermark=FREE_MARK;
+      // Migrate the previous example signature without replacing a blank or custom signature.
+      if (typeof p.watermark !== 'string' || (!p.signatureEdited &&
+          (p.watermark === '985工科 · 模考复盘记录' || p.watermark === '小红书 @Starism · 模考复盘工具'))) {
+        p.watermark = DEFAULT_PRO_SIGNATURE;
+      }
+      syncHistory(p);
       if (typeof p.trendIdx !== 'number') p.trendIdx = -1;
       return p;
     }
@@ -146,29 +190,139 @@
       return `${head}当前得分率最低的是${w1.name}（${Math.round(w1.rate * 100)}%）与${w2.name}（${Math.round(w2.rate * 100)}%），下阶段优先补齐这两科的中档题漏洞，${best.name}保持日常手感即可。`;
     }
 
-    function allowNewExam(){
-      if(cur().exams.length<FREE_LIMIT)return true;
-      showToast('体验版可保留 3 次模考，请修改或删除一条记录后再添加');
+    const FREE_LIMIT = 3;
+    const LIMIT_TITLE = '免费版最多记录 3 次模考，解锁 Pro 陪跑整个高三';
+
+    // Preserve older scores on downgrade. Only the three active slots are editable.
+    function syncHistory(p) {
+      if (isPro()) {
+        if (p.archivedExams?.length) {
+          if (editingExamIdx >= 0) editingExamIdx += p.archivedExams.length;
+          p.exams = p.archivedExams.concat(p.exams);
+          delete p.archivedExams;
+        }
+      } else if (p.exams.length > FREE_LIMIT) {
+        const older = p.exams.splice(0, p.exams.length - FREE_LIMIT);
+        p.archivedExams = (p.archivedExams || []).concat(older);
+      }
+    }
+
+    function allowNewExam() {
+      if (isPro() || cur().exams.length < FREE_LIMIT) return true;
+      openProModal(LIMIT_TITLE);
       return false;
     }
-    function isPreview(p){
-      return p.style!=='swiss-paper'||p.layoutMode==='cover'||p.showReview||p.customBg||p.trendIdx!==-1||sum(p.simBoosts)>0;
+
+    function activeProEffects(st, mode = st.layoutMode) {
+      const effects = [];
+      if (st.style !== 'swiss-paper') effects.push('相纸版式');
+      if (st.customBg) effects.push('自定义背景');
+      if (mode === 'cover') effects.push('极简封面卡');
+      if (st.trendIdx !== -1) effects.push('单科走势');
+      if (sum(st.simBoosts) > 0) effects.push('提分测算');
+      if (st.showReview) effects.push('复盘清单与评语');
+      return effects;
     }
-    function syncOutputUI(){
-      const p=cur(), preview=Boolean(isPreview(p));
-      document.getElementById('basicNote').hidden=!preview;
-      const copy=document.getElementById('btnCopyImg'),save=document.getElementById('btnExport');
-      save.disabled=copy.disabled=!p.exams.length;
-      copy.textContent=preview?'复制基础图':'复制图片';
-      save.textContent=preview?'导出基础 PNG':'导出 PNG';
+
+    function needsProForCurrentCard(mode) {
+      return !isPro() && activeProEffects(cur(), mode).length > 0;
     }
-    function basicImage(){
-      const p=cur();
-      if(!isPreview(p))return document.getElementById('previewCanvas');
-      const basic={...p,style:'swiss-paper',layoutMode:'full',framePadding:0,customBg:'',showReview:false,trendIdx:-1,simBoosts:[0,0,0,0,0,0]};
-      const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1440;
-      paintSheet(canvas,'full',null,basic);
-      return canvas;
+
+    function allowOutput(pair = false) {
+      const mode = pair ? 'cover' : cur().layoutMode;
+      if (!needsProForCurrentCard(mode)) return true;
+      const title = pair ? '解锁 Pro，成套导出封面与内页' : '解锁 Pro，导出或复制当前复盘单';
+      const effects = activeProEffects(cur(), mode);
+      openProModal(title, '当前使用了' + effects.join('、') + '。');
+      return false;
+    }
+
+    function syncOutputUI() {
+      const locked = needsProForCurrentCard();
+      document.getElementById('btnExport').textContent = locked ? '解锁并导出 PNG' : '导出 PNG';
+      document.getElementById('btnCopyImg').title = locked ? '解锁 Pro 后复制当前图片' : '复制图片';
+    }
+
+    function openProModal(customTitle, hint = '') {
+      const info = document.getElementById('outputHint');
+      info.hidden = !hint;
+      info.textContent = hint;
+      if (hint) {
+        const st = cur();
+        const steps = [];
+        if (st.style !== 'swiss-paper') steps.push('选用极简白纸');
+        if (st.customBg) steps.push('恢复默认背景');
+        if (st.layoutMode === 'cover') steps.push('切回完整复盘单');
+        if (st.trendIdx !== -1) steps.push('切回总分走势');
+        if (sum(st.simBoosts) > 0) steps.push('清零提分测算');
+        if (st.showReview) steps.push('在「复盘」中关闭清单与评语展示');
+        info.textContent += steps.length ? '免费导出基础成绩单，请' + steps.join('、') + '。' : '你仍可单独导出基础成绩单。';
+      }
+      document.getElementById('buyHintText').textContent = _cfg.buyHintText;
+      const already = document.getElementById('proAlreadyBox');
+      const form = document.getElementById('proUnlockForm');
+      const manage = document.getElementById('proManageActions');
+
+      if (isPro()) {
+        document.getElementById('proModalTitle').textContent = isMaster() ? '管理员无限模式' : 'Pro 完整版已激活';
+        already.style.display = 'block';
+        already.textContent = isMaster()
+          ? '已开启作者自用管理员模式：无昵称绑定限制，可自由创建多学生档案与导出全部版式。'
+          : `已激活专属 Pro 版（绑定昵称：${license.nick}），已解锁无限次模考、多档案、所有版式及无水印高清导出。`;
+        form.style.display = 'none';
+        manage.style.display = 'flex';
+      } else {
+        document.getElementById('proModalTitle').textContent = customTitle || '解锁 Pro 完整版';
+        already.style.display = 'none';
+        form.style.display = 'block';
+        manage.style.display = 'none';
+      }
+      document.getElementById('proModal').classList.add('open');
+      document.querySelector('#proModal .modal').scrollTop = 0;
+      document.getElementById('btnClosePro').focus();
+    }
+
+    function syncLicenseUI() {
+      const btn = document.getElementById('btnOpenPro');
+      if (isMaster()) {
+        btn.textContent = '管理员';
+        btn.classList.add('unlocked');
+      } else if (isPro()) {
+        btn.textContent = 'Pro 已解锁';
+        btn.classList.add('unlocked');
+      } else {
+        btn.textContent = '解锁 Pro';
+        btn.classList.remove('unlocked');
+      }
+
+      document.querySelectorAll('.pro-tag').forEach(el => {
+        el.style.display = isPro() ? 'none' : 'inline-block';
+      });
+
+      const wmInput = document.getElementById('watermark');
+      const wmPill = document.getElementById('watermarkProPill');
+      wmInput.disabled = !isPro();
+      wmPill.style.display = isPro() ? 'none' : 'inline-block';
+
+      const titleInput = document.getElementById('studentName');
+      const bindHint = document.getElementById('titleBindHint');
+      if (license.mode === 'buyer') {
+        titleInput.disabled = true;
+        bindHint.textContent = `已绑定：${license.nick}`;
+      } else {
+        titleInput.disabled = false;
+        bindHint.textContent = '';
+      }
+    }
+
+    // ================= SIDEBAR RENDERING =================
+    function renderProfileSelect() {
+      const sel = document.getElementById('profileSelect');
+      sel.disabled = !isPro() && store.profiles.length > 1;
+      sel.innerHTML = store.profiles.map(p =>
+        `<option value="${p.id}" ${p.id === store.activeId ? 'selected' : ''}>${p.profileLabel}</option>`
+      ).join('');
+      document.getElementById('btnDelProfile').style.display = isPro() && store.profiles.length > 1 ? 'inline' : 'none';
     }
 
     function syncLayoutChips() {
@@ -184,11 +338,11 @@
       document.getElementById('showReview').checked = cur().showReview;
       syncLayoutChips();
       const st = cur();
-      document.getElementById('studentName').value = st.studentName;
+      document.getElementById('studentName').value = license.mode === 'buyer' ? `${license.nick} · 模考复盘单` : st.studentName;
       document.getElementById('targetSchool').value = st.targetSchool;
       document.getElementById('targetScore').value = st.targetScore;
       document.getElementById('comboSelect').value = st.combo;
-      document.getElementById('watermark').value = FREE_MARK;
+      document.getElementById('watermark').value = cardSignature(st);
       document.getElementById('adviceText').value = st.advice;
 
       const presets = window.PRESET_BACKGROUNDS || {};
@@ -202,7 +356,7 @@
       document.querySelectorAll('#frameSizeChips .chip').forEach(btn => {
         btn.classList.toggle('active', Number(btn.dataset.frame) === st.framePadding);
       });
-
+      syncLicenseUI();
     }
 
     function renderSidebar() {
@@ -211,7 +365,7 @@
       subjects.forEach((s, i) => {
         document.getElementById(`lbl${i}`).textContent = `${s}(${MAX_SCORES[i]})`;
       });
-
+      renderProfileSelect();
       renderExamList(subjects);
       renderSliders(subjects);
       renderTodos();
@@ -230,31 +384,32 @@
     function renderExamList(subjects) {
       const st = cur();
       const historyHint = document.getElementById('historyHint');
-      historyHint.hidden=false;
-      historyHint.textContent=st.exams.length+' / 3 次 · '+(st.profileLabel==='示例档案'?'清空示例后可录入自己的成绩':'仅保留三次，建议定期导出备份');
-      document.getElementById('btnClear').textContent=st.profileLabel==='示例档案'?'清空示例':'清空';
+      historyHint.hidden = isPro() || !st.archivedExams?.length;
+      if (!historyHint.hidden) historyHint.textContent = '另有 ' + st.archivedExams.length + ' 次历史记录已保留，解锁 Pro 后可查看。';
       const box = document.getElementById('examList');
       if (!st.exams.length) {
         box.innerHTML = '<div style="font-size:12.5px;color:var(--muted);padding:8px 0;">暂无模考记录</div>';
         return;
       }
-      box.replaceChildren();
-      st.exams.forEach((e,i)=>{
-        const row=document.createElement('div');
-        row.className='exam-item'+(editingExamIdx===i?' editing':'');
-        row.innerHTML='<div class="exam-meta" title="点击修改这条成绩"><span class="exam-name"></span><span class="exam-sub"></span></div><div class="exam-right"><span class="exam-total"></span><button class="link-btn danger">删</button></div>';
-        const name=row.querySelector('.exam-name');
-        name.textContent=e.name;
-        if(e.rank){const rank=document.createElement('span');rank.className='exam-rank-tag';rank.textContent=e.rank;name.append(rank)}
-        row.querySelector('.exam-sub').textContent=subjects.map((s,k)=>s[0]+e.scores[k]).join(' ');
-        row.querySelector('.exam-total').textContent=sum(e.scores);
-        row.querySelector('.exam-meta').onclick=()=>startEditExam(i);
-        row.querySelector('button').onclick=()=>deleteExam(i);
-        box.append(row)
-      });
+      box.innerHTML = st.exams.map((e, i) => {
+        const brief = subjects.map((s, k) => `${s[0]}${e.scores[k]}`).join(' ');
+        const rankHtml = e.rank ? `<span class="exam-rank-tag">${e.rank}</span>` : '';
+        return `
+          <div class="exam-item ${editingExamIdx === i ? 'editing' : ''}">
+            <div class="exam-meta" data-edit="${i}" title="点击修改这条成绩">
+              <span class="exam-name">${e.name}${rankHtml}</span>
+              <span class="exam-sub">${brief}</span>
+            </div>
+            <div class="exam-right">
+              <span class="exam-total">${sum(e.scores)}</span>
+              <button class="link-btn danger" data-del="${i}">删</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    window.startEditExam = function(idx) {
+    function startEditExam(idx) {
       const st = cur();
       const e = st.exams[idx];
       if (!e) return;
@@ -280,11 +435,9 @@
       for (let i = 0; i < 6; i++) document.getElementById(`in${i}`).value = '';
     }
 
-    window.deleteExam = function(idx) {
+    function deleteExam(idx) {
       const st = cur();
-      if(!confirm('删除这条考试记录？'))return;
       st.exams.splice(idx, 1);
-      if(st.exams.length===0)st.profileLabel='我的档案';
       if (editingExamIdx === idx) exitEditMode();
       else if (editingExamIdx > idx) editingExamIdx--;
       saveStore(); renderSidebar(); renderCardCanvas();
@@ -620,7 +773,8 @@
       return true;
     }
 
-    function paintSheet(canvas, mode, photo, st=cur()) {
+    function paintSheet(canvas, mode, photo) {
+      const st = cur();
       const ctx = canvas.getContext('2d');
       const W = 1080, H = 1440;
       const T = CARD_THEMES[st.style] || CARD_THEMES['swiss-paper'];
@@ -658,8 +812,10 @@
         ctx.fillRect(0, 0, W, H);
       }
 
-      const displayTitle=st.studentName || '高三模考复盘单';
-      const footerLeft = FREE_MARK;
+      const displayTitle = license.mode === 'buyer'
+        ? `${license.nick} · 模考复盘单`
+        : (st.studentName || '高三模考复盘单');
+      const footerLeft = cardSignature(st);
       if (cover) drawFrontPage(ctx, T, st, cd, displayTitle, footerLeft, sx, sy, sw, sh);
       else drawFullPage(ctx, T, st, cd, displayTitle, footerLeft, sx, sy, sw, sh, subjects);
       finishPaper(ctx, sx, sy, sw, sh, radius, st.style === 'obsidian');
@@ -851,7 +1007,7 @@
       ctx.fillText(trendLabel, L, Y + 15);
 
       ctx.save();
-      drawMinimalTrend(ctx, L, Y + 30, leftW - 8, vizH - 36, st.trendIdx, T, st);
+      drawMinimalTrend(ctx, L, Y + 30, leftW - 8, vizH - 36, st.trendIdx, T);
       ctx.restore();
 
       ctx.strokeStyle = T.line; ctx.lineWidth = 1.2;
@@ -869,7 +1025,7 @@
         Math.min(rightW * 0.34, margin >= 70 ? 94 : 102),
         subjects,
         latest.scores,
-        T, st
+        T
       );
 
       Y += vizH + 12;
@@ -931,7 +1087,7 @@
         }
       }
 
-      // Footer
+      // 8. FOOTER COLOPHON (Locked to Creator Promo on Free; Customizable on Pro!)
       hRule(footY - 32);
       ctx.textAlign = 'left';
       ctx.fillStyle = T.muted;
@@ -945,7 +1101,7 @@
 
     function drawPreviewNotice(ctx, W, H, T) {
       // Free images keep the diagonal credit, including basic exports and clipboard copies.
-      {
+      if (!isPro()) {
         ctx.save();
         ctx.translate(W/2, H/2);
         ctx.rotate(-Math.PI/6);
@@ -954,17 +1110,34 @@
         ctx.font = '500 23px ' + T.sans;
         ctx.letterSpacing = '0.5px';
         ctx.fillStyle = T.ink;
-        ctx.globalAlpha = cur().style === 'obsidian' ? 0.10 : 0.082;
+        const isProPreview = needsProForCurrentCard();
+        const wmText = isProPreview ? (FREE_MARK + ' · Pro 预览') : FREE_MARK;
+        ctx.globalAlpha = isProPreview
+          ? (cur().style === 'obsidian' ? 0.17 : 0.145)
+          : (cur().style === 'obsidian' ? 0.10 : 0.082);
         for (let row = -8; row <= 8; row++) {
           for (let col = -4; col <= 4; col++) {
-            ctx.fillText(FREE_MARK, col*345 + (row%2)*172, row*145);
+            ctx.fillText(wmText, col*365 + (row%2)*182, row*155);
           }
         }
         ctx.restore();
       }
+      if (needsProForCurrentCard()) {
+        ctx.save();
+        rRect(ctx, W / 2 - 210, H - 96, 420, 44, 22);
+        ctx.fillStyle = 'rgba(24, 24, 27, 0.82)';
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `600 16px ${T.sans}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Pro 效果预览中 · 激活后无水印高清导出', W / 2, H - 74);
+        ctx.restore();
+      }
     }
 
-    function drawMinimalTrend(ctx, x, y, w, h, trendIdx, T, st) {
+    function drawMinimalTrend(ctx, x, y, w, h, trendIdx, T) {
+      const st = cur();
       const values = st.exams.map(e => trendIdx === -1 ? sum(e.scores) : e.scores[trendIdx]);
       const labels = st.exams.map(e => e.name);
       const maxFull = trendIdx === -1 ? 750 : MAX_SCORES[trendIdx];
@@ -1033,7 +1206,8 @@
       });
     }
 
-    function drawMinimalRadar(ctx, cx, cy, r, subjects, scores, T, st) {
+    function drawMinimalRadar(ctx, cx, cy, r, subjects, scores, T) {
+      const st = cur();
       const curRates = scores.map((s, i) => Math.min(1, Math.max(0.08, s / MAX_SCORES[i])));
       const simRates = scores.map((s, i) => Math.min(1, Math.max(0.08, (s + (st.simBoosts[i] || 0)) / MAX_SCORES[i])));
       const hasSim = sum(st.simBoosts) > 0;
@@ -1120,6 +1294,80 @@
     }
 
     // ================= EVENTS =================
+    document.getElementById('btnOpenPro').addEventListener('click', () => openProModal());
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') document.getElementById('proModal').classList.remove('open');
+    });
+    document.getElementById('btnClosePro').addEventListener('click', () => {
+      document.getElementById('proModal').classList.remove('open');
+    });
+    document.getElementById('proModal').addEventListener('click', (e) => {
+      if (e.target.id === 'proModal') document.getElementById('proModal').classList.remove('open');
+    });
+
+    document.getElementById('btnActivatePro').addEventListener('click', () => {
+      const nick = document.getElementById('proNickInput').value.trim();
+      const code = document.getElementById('proCodeInput').value.trim().toUpperCase();
+      if (!code) { showToast('请输入激活码'); return; }
+
+      if (code === _mk) {
+        license = { mode: 'master', nick: '管理员', code };
+        localStorage.setItem(LICENSE_KEY, JSON.stringify(license));
+        document.getElementById('proModal').classList.remove('open');
+        syncFormFields(); renderSidebar(); renderCardCanvas();
+        showToast('管理员无限模式已开启');
+        return;
+      }
+
+      if (!nick) { showToast('请填写下单时绑定的昵称'); return; }
+      if (code === _v(nick, _p1, 91)) {
+        license = { mode: 'buyer', nick, code };
+        localStorage.setItem(LICENSE_KEY, JSON.stringify(license));
+        document.getElementById('proModal').classList.remove('open');
+        syncFormFields(); renderSidebar(); renderCardCanvas();
+        showToast(`激活成功，欢迎 ${nick}`);
+      } else {
+        showToast('昵称与激活码不匹配，请核对后重试');
+      }
+    });
+
+    document.getElementById('btnLogoutPro').addEventListener('click', () => {
+      exitEditMode();
+      license = { mode: 'free', nick: '', code: '' };
+      localStorage.removeItem(LICENSE_KEY);
+      document.getElementById('proModal').classList.remove('open');
+      syncFormFields(); renderSidebar(); renderCardCanvas();
+      showToast('已切换回免费体验版');
+    });
+
+    document.getElementById('profileSelect').addEventListener('change', (e) => {
+      if (!isPro()) { e.target.value = store.activeId; openProModal('解锁 Pro，使用多档案'); return; }
+      store.activeId = e.target.value;
+      exitEditMode(); saveStore(); syncFormFields(); renderSidebar(); renderCardCanvas();
+    });
+
+    document.getElementById('btnNewProfile').addEventListener('click', () => {
+      if (!isPro()) { openProModal('新建多档案需要 Pro 版'); return; }
+      const name = prompt('输入新档案名称（例如：物理答疑-小明）', `学生 ${store.profiles.length + 1}`);
+      if (!name || !name.trim()) return;
+      const p = makeDefaultProfile(name.trim());
+      p.studentName = `${name.trim()} · 模考复盘`;
+      p.exams = []; p.advice = '';
+      store.profiles.push(p); store.activeId = p.id;
+      exitEditMode(); saveStore(); syncFormFields(); renderSidebar(); renderCardCanvas();
+      showToast(`已新建档案「${name.trim()}」`);
+    });
+
+    document.getElementById('btnDelProfile').addEventListener('click', () => {
+      if (!isPro()) { openProModal('解锁 Pro，管理多档案'); return; }
+      if (store.profiles.length <= 1) return;
+      const st = cur();
+      if (!confirm(`确定删除档案「${st.profileLabel}」吗？`)) return;
+      store.profiles = store.profiles.filter(p => p.id !== st.id);
+      store.activeId = store.profiles[0].id;
+      exitEditMode(); saveStore(); syncFormFields(); renderSidebar(); renderCardCanvas();
+      showToast('已删除该档案');
+    });
 
     document.querySelectorAll('#sideTabs .tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1130,14 +1378,17 @@
       });
     });
 
-    ['studentName', 'targetSchool', 'targetScore', 'comboSelect', 'adviceText'].forEach(id => {
+    ['studentName', 'targetSchool', 'targetScore', 'comboSelect', 'watermark', 'adviceText'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => {
         const st = cur();
-        st.studentName = document.getElementById('studentName').value;
+        if (license.mode !== 'buyer') st.studentName = document.getElementById('studentName').value;
         st.targetSchool = document.getElementById('targetSchool').value;
         st.targetScore = Math.min(750, Math.max(300, Number(document.getElementById('targetScore').value) || 600));
         st.combo = document.getElementById('comboSelect').value;
-
+        if (isPro() && id === 'watermark') {
+          st.watermark = document.getElementById('watermark').value;
+          st.signatureEdited = true;
+        }
         st.advice = document.getElementById('adviceText').value;
         saveStore(); renderSidebar(); renderCardCanvas();
       });
@@ -1325,13 +1576,15 @@
         try {
           const data = JSON.parse(r.result);
           if (data && Array.isArray(data.profiles) && data.profiles.length) {
-            if (!data.profiles.every(checkProfile)) {
+            if (!data.profiles.every(p => Array.isArray(p.exams) && (p.archivedExams == null || Array.isArray(p.archivedExams)))) {
               showToast('备份文件格式不正确'); return;
             }
-            if(data.profiles.length!==1||data.profiles[0].exams.length>FREE_LIMIT||data.profiles[0].archivedExams?.length){
-              showToast('体验版支持导入一个档案，最多 3 次模考。原数据未变动。');return;
+            if (!isPro() && data.profiles.some(p => p.exams.length > FREE_LIMIT)) {
+              openProModal(LIMIT_TITLE); return;
             }
-            if (!confirm('导入将替换当前浏览器里的全部档案，确定继续？')) return;
+            if (!isPro() && data.profiles.length > 1) {
+              openProModal('解锁 Pro，导入多档案'); return;
+            }
             store = data; exitEditMode();
             saveStore(); syncFormFields(); renderSidebar(); renderCardCanvas();
             showToast(`已导入 ${data.profiles.length} 个档案`);
@@ -1344,9 +1597,8 @@
 
     document.getElementById('btnDemo').addEventListener('click', () => {
       const st = cur();
-      if(!confirm('确定用示例数据替换当前档案吗？'))return;
       const fresh = makeDefaultProfile(st.profileLabel);
-
+      if (st.archivedExams?.length) fresh.archivedExams = st.archivedExams;
       fresh.id = st.id; fresh.style = st.style; fresh.framePadding = st.framePadding;
       const idx = store.profiles.findIndex(p => p.id === st.id);
       store.profiles[idx] = fresh;
@@ -1357,34 +1609,79 @@
     document.getElementById('btnClear').addEventListener('click', () => {
       if (!confirm('清空当前档案的全部成绩记录？')) return;
       const st = cur();
-      if(st.profileLabel==='示例档案'){st.profileLabel='我的档案';st.todos=[];st.advice='';st.targetSchool=''}
       st.exams = []; st.simBoosts = [0,0,0,0,0,0];
       exitEditMode(); saveStore(); renderSidebar(); renderCardCanvas();
     });
 
     document.getElementById('btnCopyImg').addEventListener('click', async () => {
-      if(!cur().exams.length)return;
-      const canvas = basicImage();
+      if (!allowOutput()) return;
+      if (!await renderCardCanvas() || needsProForCurrentCard()) return;
+      const canvas = document.getElementById('previewCanvas');
       try {
         const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
         showToast('已复制图片，可直接 Ctrl+V 发到 QQ / 微信');
       } catch (err) {
-        showToast('浏览器未允许复制，请使用「导出 PNG」');
+        showToast('本地离线打开暂不支持直接复制，请点右侧「导出 PNG」');
       }
     });
 
     document.getElementById('btnExport').addEventListener('click', async () => {
-      if(!cur().exams.length)return;
+      if (!allowOutput()) return;
+      if (!await renderCardCanvas() || needsProForCurrentCard()) return;
       const st = cur();
       const a = document.createElement('a');
-      a.href = basicImage().toDataURL('image/png');
-      a.download = (st.studentName || '模考复盘单') + '_成绩单.png';
+      a.href = document.getElementById('previewCanvas').toDataURL('image/png');
+      a.download = `${(license.mode === 'buyer' ? license.nick : st.studentName) || '模考复盘单'}${st.layoutMode === 'cover' ? '_封面' : ''}.png`;
       a.click();
       showToast('已导出 1080×1440 高清 PNG');
     });
 
     // ZIP (store). PNG is already compressed. This also works under file://.
+    function makePrintArchive(files) {
+      const local = [], directory = [];
+      const crcTable = Uint32Array.from({length:256}, (_,i) => {
+        let n = i;
+        for (let j=0; j<8; j++) n = (n>>>1) ^ (n&1 ? 0xedb88320 : 0);
+        return n;
+      });
+      const now = new Date();
+      const date = ((now.getFullYear()-1980)<<9) | ((now.getMonth()+1)<<5) | now.getDate();
+      const time = (now.getHours()<<11) | (now.getMinutes()<<5) | (now.getSeconds()>>1);
+      let offset = 0, directorySize = 0;
+      for (const {name,data} of files) {
+        const label = new TextEncoder().encode(name);
+        let crc = 0xffffffff;
+        for (const byte of data) crc = (crc>>>8) ^ crcTable[(crc^byte)&255];
+        const entry = new DataView(new ArrayBuffer(30));
+        entry.setUint32(0,0x04034b50,true);
+        entry.setUint16(4,20,true);
+        entry.setUint16(6,0x0800,true);
+        entry.setUint16(10,time,true);
+        entry.setUint16(12,date,true);
+        entry.setUint32(14,crc^0xffffffff,true);
+        entry.setUint32(18,data.length,true);
+        entry.setUint32(22,data.length,true);
+        entry.setUint16(26,label.length,true);
+        local.push(entry,label,data);
+        const record = new DataView(new ArrayBuffer(46));
+        record.setUint32(0,0x02014b50,true);
+        record.setUint16(4,20,true);
+        new Uint8Array(record.buffer,6,26).set(new Uint8Array(entry.buffer,4));
+        record.setUint32(42,offset,true);
+        directory.push(record,label);
+        directorySize += 46+label.length;
+        offset += 30+label.length+data.length;
+      }
+      const end = new DataView(new ArrayBuffer(22));
+      end.setUint32(0,0x06054b50,true);
+      end.setUint16(8,files.length,true);
+      end.setUint16(10,files.length,true);
+      end.setUint32(12,directorySize,true);
+      end.setUint32(16,offset,true);
+      return new Blob([...local,...directory,end], {type:'application/zip'});
+    }
+
     document.querySelectorAll('#layoutChips .chip').forEach(btn => {
       btn.addEventListener('click', () => {
         cur().layoutMode = btn.dataset.layout;
@@ -1394,7 +1691,50 @@
       });
     });
 
+    document.getElementById('btnExportPair').addEventListener('click', async e => {
+      if (!allowOutput(true)) return;
+      const st = cur(), button = e.currentTarget;
+      if (!st.exams.length) { showToast('请先录入模考成绩'); return; }
+      button.disabled = true;
+      try {
+        const src = cardPhoto(st);
+        const photo = src ? await loadImage(src) : null;
+        if (st !== cur() || src !== cardPhoto(st) || needsProForCurrentCard('cover')) {
+          showToast('档案或版式已切换，请重新导出'); return;
+        }
+        const title = (license.mode === 'buyer' ? license.nick : st.studentName) || '模考复盘单';
+        const page = document.createElement('canvas');
+        page.width = 1080; page.height = 1440;
+        const files = await Promise.all(['cover','full'].map(async mode => {
+          paintSheet(page,mode,photo);
+          const blob = await new Promise(resolve => page.toBlob(resolve,'image/png'));
+          return {name:mode === 'cover' ? '01-极简封面卡.png' : '02-完整复盘单.png',
+                  data:new Uint8Array(await blob.arrayBuffer())};
+        }));
+        const a = document.createElement('a');
+        if (!allowOutput(true)) return;
+        a.href = URL.createObjectURL(makePrintArchive(files));
+        a.download = title+'_封面与内页.zip';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href),30000);
+        showToast('已成套导出两张 PNG');
+      } catch (error) {
+        showToast('成套导出失败，请分别导出 PNG');
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById('examList').addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-del]');
+      if (delBtn) { deleteExam(Number(delBtn.dataset.del)); return; }
+      const editMeta = e.target.closest('[data-edit]');
+      if (editMeta) { startEditExam(Number(editMeta.dataset.edit)); }
+    });
+
+    // Boot
     syncFormFields();
     renderSidebar();
-    await renderCardCanvas();
+    renderCardCanvas();
+
 })();
