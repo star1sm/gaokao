@@ -337,7 +337,7 @@
     // Preserve older scores on downgrade. Only the three active slots are editable.
     function syncHistory(p) {
       if (isPro()) {
-        if (p.archivedExams?.length) {
+        if (p.archivedExams && p.archivedExams.length) {
           if (editingExamIdx >= 0) editingExamIdx += p.archivedExams.length;
           p.exams = p.archivedExams.concat(p.exams);
           delete p.archivedExams;
@@ -492,9 +492,20 @@
       wrap.innerHTML = subjects.map((s, i) => `
         <div class="field">
           <label id="lbl${i}">${s}(${maxScores[i]})</label>
-          <input id="in${i}" type="number" step="0.5" min="0" max="${maxScores[i]}" value="${prevVals[i] ?? ''}" />
+          <input id="in${i}" type="number" step="0.5" min="0" max="${maxScores[i]}" value="${prevVals[i] != null ? prevVals[i] : ''}" />
         </div>
       `).join('');
+    }
+
+    function applyPresetSwatches() {
+      const presets = window.PRESET_BACKGROUNDS || {};
+      const isHttp = location.protocol !== 'file:';
+      const cream = presets.cream || (isHttp ? './assets/bg-cream.jpg' : '');
+      const sky = presets.sky || (isHttp ? './assets/bg-sky.jpg' : '');
+      const dark = presets.dark || (isHttp ? './assets/bg-dark.jpg' : '');
+      if (cream) document.getElementById('swatchCream').style.backgroundImage = `url("${cream}")`;
+      if (sky) document.getElementById('swatchSky').style.backgroundImage = `url("${sky}")`;
+      if (dark) document.getElementById('swatchDark').style.backgroundImage = `url("${dark}")`;
     }
 
     function syncFormFields() {
@@ -515,10 +526,7 @@
       document.getElementById('watermark').value = cardSignature(st);
       document.getElementById('adviceText').value = st.advice;
 
-      const presets = window.PRESET_BACKGROUNDS || {};
-      if (presets.cream) document.getElementById('swatchCream').style.backgroundImage = `url("${presets.cream}")`;
-      if (presets.sky) document.getElementById('swatchSky').style.backgroundImage = `url("${presets.sky}")`;
-      if (presets.dark) document.getElementById('swatchDark').style.backgroundImage = `url("${presets.dark}")`;
+      applyPresetSwatches();
 
       document.querySelectorAll('#styleGrid .style-option').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.style === st.style);
@@ -560,7 +568,7 @@
     function renderExamList(subjects) {
       const st = cur();
       const historyHint = document.getElementById('historyHint');
-      historyHint.hidden = isPro() || !st.archivedExams?.length;
+      historyHint.hidden = isPro() || !(st.archivedExams && st.archivedExams.length);
       if (!historyHint.hidden) historyHint.textContent = '另有 ' + st.archivedExams.length + ' 次历史记录已保留，解锁 Pro 后可查看。';
       const box = document.getElementById('examList');
       if (!st.exams.length) {
@@ -601,7 +609,7 @@
       if (document.getElementById('manualSubjectFields').children.length !== n) renderManualSubjectFields();
       for (let i = 0; i < n; i++) {
         const inp = document.getElementById(`in${i}`);
-        if (inp) inp.value = e.scores[i] ?? '';
+        if (inp) inp.value = e.scores[i] != null ? e.scores[i] : '';
       }
       renderExamList(getSubjects(st));
     };
@@ -868,7 +876,9 @@
     }
 
     function coverSentence(ctx, advice, width) {
-      const first = (advice || '').trim().split(/\n|(?<=[。！？!?])/u)[0];
+      const trimmed = (advice || '').trim();
+      const mFirst = trimmed.match(/^[^\n。！？!?]*(?:[。！？!?]|$)/);
+      const first = mFirst ? mFirst[0] : '';
       if (!first) return [];
       if (ctx.measureText(first).width <= width) return [first];
       const chars = Array.from(first);
@@ -913,7 +923,9 @@
         ctx.font = `700 140px ${T.serif}`;
         ctx.fillStyle = T.ink;
         const bounds = ctx.measureText(String(total));
-        ctx.fillText(String(total), cx, yAt(.35)+(bounds.actualBoundingBoxAscent-bounds.actualBoundingBoxDescent)/2);
+        const asc = typeof bounds.actualBoundingBoxAscent === 'number' ? bounds.actualBoundingBoxAscent : 100;
+        const desc = typeof bounds.actualBoundingBoxDescent === 'number' ? bounds.actualBoundingBoxDescent : 0;
+        ctx.fillText(String(total), cx, yAt(.35) + (asc - desc) / 2);
         ctx.letterSpacing = '1.3px';
         ctx.font = `500 23px ${T.sans}`;
         ctx.fillStyle = T.accent;
@@ -946,7 +958,14 @@
     let previewRevision = 0;
     function cardPhoto(st) {
       const theme = CARD_THEMES[st.style] || CARD_THEMES['swiss-paper'];
-      return st.customBg || (window.PRESET_BACKGROUNDS || {})[theme.presetKey] || '';
+      if (st.customBg) return st.customBg;
+      const presets = window.PRESET_BACKGROUNDS || {};
+      if (theme.presetKey && presets[theme.presetKey]) return presets[theme.presetKey];
+      if (theme.presetKey && location.protocol !== 'file:') {
+        const map = { cream: './assets/bg-cream.jpg', sky: './assets/bg-sky.jpg', dark: './assets/bg-dark.jpg' };
+        return map[theme.presetKey] || '';
+      }
+      return '';
     }
 
     async function renderCardCanvas() {
@@ -1744,7 +1763,7 @@
 
       if (code === _mk) {
         license = { mode: 'master', nick: '管理员', code };
-        localStorage.setItem(LICENSE_KEY, JSON.stringify(license));
+        try { localStorage.setItem(LICENSE_KEY, JSON.stringify(license)); } catch (e) {}
         document.getElementById('proModal').classList.remove('open');
         syncFormFields(); renderSidebar(); renderCardCanvas();
         showToast('管理员无限模式已开启');
@@ -1754,7 +1773,7 @@
       if (!nick) { showToast('请填写下单时绑定的昵称'); return; }
       if (code === _v(nick, _p1, 91)) {
         license = { mode: 'buyer', nick, code };
-        localStorage.setItem(LICENSE_KEY, JSON.stringify(license));
+        try { localStorage.setItem(LICENSE_KEY, JSON.stringify(license)); } catch (e) {}
         document.getElementById('proModal').classList.remove('open');
         syncFormFields(); renderSidebar(); renderCardCanvas();
         showToast(`激活成功，欢迎 ${nick}`);
@@ -1766,7 +1785,7 @@
     document.getElementById('btnLogoutPro').addEventListener('click', () => {
       exitEditMode();
       license = { mode: 'free', nick: '', code: '' };
-      localStorage.removeItem(LICENSE_KEY);
+      try { localStorage.removeItem(LICENSE_KEY); } catch (e) {}
       document.getElementById('proModal').classList.remove('open');
       syncFormFields(); renderSidebar(); renderCardCanvas();
       showToast('已切换回免费体验版');
@@ -2066,7 +2085,7 @@
     document.getElementById('btnDemo').addEventListener('click', () => {
       const st = cur();
       const fresh = makeDefaultProfile(st.profileLabel, getModeKey(st));
-      if (st.archivedExams?.length) fresh.archivedExams = st.archivedExams;
+      if (st.archivedExams && st.archivedExams.length) fresh.archivedExams = st.archivedExams;
       fresh.id = st.id; fresh.style = st.style; fresh.framePadding = st.framePadding;
       const idx = store.profiles.findIndex(p => p.id === st.id);
       store.profiles[idx] = fresh;
@@ -2103,7 +2122,8 @@
       const suffix = st.layoutMode === 'cover' ? '_封面' : (st.layoutMode === 'compare' ? '_对比战报' : '');
       lastExportFilename = `${(license.mode === 'buyer' ? license.nick : st.studentName) || '模考复盘单'}${suffix}.png`;
 
-      const isMobileLike = openMobileSheet || window.innerWidth <= 960;
+      const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      const isMobileLike = openMobileSheet || window.innerWidth <= 1024 || isTouchDevice;
       if (isMobileLike) {
         document.getElementById('saveImgPreview').src = lastExportUrl;
         document.getElementById('saveImgModal').classList.add('open');
@@ -2130,12 +2150,31 @@
     document.getElementById('saveImgModal').addEventListener('click', (e) => {
       if (e.target.id === 'saveImgModal') document.getElementById('saveImgModal').classList.remove('open');
     });
+    function fitPreviewCanvas() {
+      const wrap = document.querySelector('.stage-canvas-wrap');
+      const cvs = document.getElementById('previewCanvas');
+      if (!wrap || !cvs || wrap.clientWidth <= 0 || wrap.clientHeight <= 0) return;
+      const cs = window.getComputedStyle ? window.getComputedStyle(wrap) : null;
+      const px = cs ? (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) : 32;
+      const py = cs ? (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) : 32;
+      const aw = Math.max(120, wrap.clientWidth - px);
+      const ah = Math.max(160, Math.min(wrap.clientHeight - py, 850));
+      const h = Math.min(ah, aw * (4 / 3));
+      const w = h * (3 / 4);
+      cvs.style.width = Math.floor(w) + 'px';
+      cvs.style.height = Math.floor(h) + 'px';
+    }
+
+    window.addEventListener('resize', fitPreviewCanvas);
+    window.addEventListener('load', fitPreviewCanvas);
+    window.addEventListener('orientationchange', () => setTimeout(fitPreviewCanvas, 120));
+
     document.querySelectorAll('#mobileDock .dock-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         const v = btn.dataset.mview;
         document.body.setAttribute('data-mobile-view', v);
         document.querySelectorAll('#mobileDock .dock-tab').forEach(b => b.classList.toggle('active', b === btn));
-        if (v === 'preview') renderCardCanvas();
+        if (v === 'preview') { fitPreviewCanvas(); renderCardCanvas(); }
       });
     });
 
@@ -2212,7 +2251,10 @@
         const files = await Promise.all(modesToExport.map(async mode => {
           paintSheet(page, mode, photo);
           const blob = await new Promise(resolve => page.toBlob(resolve, 'image/png'));
-          return { name: nameMap[mode], data: new Uint8Array(await blob.arrayBuffer()) };
+          const buf = blob.arrayBuffer
+            ? await blob.arrayBuffer()
+            : await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsArrayBuffer(blob); });
+          return { name: nameMap[mode], data: new Uint8Array(buf) };
         }));
         const a = document.createElement('a');
         if (!allowOutput(true)) return;
@@ -2236,8 +2278,14 @@
     });
 
     // Boot
+    window.__onBgReady = function () {
+      applyPresetSwatches();
+      renderCardCanvas();
+    };
     syncFormFields();
     renderSidebar();
+    fitPreviewCanvas();
+    if (window.requestAnimationFrame) requestAnimationFrame(fitPreviewCanvas);
     renderCardCanvas();
 
 })();
